@@ -1,0 +1,79 @@
+*
+* Zombi
+*
+* (c) 1986, Yannick Cadin et Ubisoft
+* (c) 2026, Brutal Deluxe Software (Apple II)
+*
+
+	mx	%00
+	lst	off
+
+*-----------------------------------
+* VARIABLES
+*-----------------------------------
+
+FALSE	=	$0000
+TRUE	=	$FFFF
+
+* INDIC
+
+OUI	=	FALSE
+NON	=	TRUE
+
+* STATUS
+
+ACTIF	=	$00
+ENDORMI	=	$10
+MUTANT	=	$40
+ZOMBI	=	$80
+MORT	=	$FF
+
+* ENDROIT
+
+NORMAL	=	$00
+LIT1	=	$01
+LIT2	=	$02
+CAMION1	=	$04
+CAMION2	=	$08
+CAMION3	=	$10
+HELICO	=	$20
+
+* QUANTITE
+
+VIDE	=	FALSE
+REMPLI	=	TRUE
+
+* BASCULE
+
+OFF	=	FALSE
+ON	=	TRUE
+
+* PEOPLE
+
+ALEX	=	$01
+SYLVIE	=	$02
+YANNICK	=	$03
+PATRICK	=	$04
+OTHER	=	$05
+NOBODY	=	$06
+
+* RESIDENT
+
+ZOMBIS	=	$01
+HELLS	=	$02
+
+* LIGHT
+
+TOTALE	=	$00
+TORCHE	=	$01
+NULLE	=	$02
+JUMELLES	=	$04
+
+* CAS
+
+FENETRE	=	$01
+MANQUE	=	$02
+COMBAT	=	$04
+SUICIDE	=	$08
+MEURTRE	=	$10
+LIEU254	=	$FE

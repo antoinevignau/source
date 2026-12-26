@@ -248,23 +248,23 @@ This adv
 +02F8  0002FC  _AddResMenu                    ; A94D               | A94D
 +02FA  0002FE  _DrawMenuBar                   ; A937               | A937
 +02FC  000300  CLR.L      -(A7)                                    | 42A7
-+02FE  000302  MOVE.L     #$43555253,-(A7)    ; 'CURS'             | 2F3C 4355 5253
++02FE  000302  MOVE.L     #$43555253,-(A7)    ; 'CURS'             | 2F3C 4355 5253	CURS
 +0304  000308  MOVE.W     #$0001,-(A7)                             | 3F3C 0001
 +0308  00030C  _GetResource                   ; A9A0               | A9A0
 +030A  00030E  MOVE.L     (A7)+,-$039C(A5)                         | 2B5F FC64
 +030E  000312  CLR.L      -(A7)                                    | 42A7
-+0310  000314  MOVE.L     #$50415423,-(A7)    ; 'PAT#'             | 2F3C 5041 5423
++0310  000314  MOVE.L     #$50415423,-(A7)    ; 'PAT#'             | 2F3C 5041 5423	PATH#
 +0316  00031A  MOVE.W     #$0384,-(A7)                             | 3F3C 0384
 +031A  00031E  _GetResource                   ; A9A0               | A9A0
 +031C  000320  MOVE.L     (A7)+,-$0398(A5)                         | 2B5F FC68
 +0320  000324  CLR.L      -(A7)                                    | 42A7
-+0322  000326  MOVE.L     #$5041434B,-(A7)    ; 'PACK'             | 2F3C 5041 434B
++0322  000326  MOVE.L     #$5041434B,-(A7)    ; 'PACK'             | 2F3C 5041 434B	PACK
 +0328  00032C  MOVE.W     #$0007,-(A7)                             | 3F3C 0007
 +032C  000330  _GetResource                   ; A9A0               | A9A0
 +032E  000332  MOVEA.L    (A7)+,A0                                 | 205F
 +0330  000334  _HNoPurge                      ; A04A               | A04A
 +0332  000336  CLR.L      -(A7)                                    | 42A7
-+0334  000338  MOVE.L     #$4D444546,-(A7)    ; 'MDEF'             | 2F3C 4D44 4546
++0334  000338  MOVE.L     #$4D444546,-(A7)    ; 'MDEF'             | 2F3C 4D44 4546	MDEF
 +033A  00033E  CLR.W      -(A7)                                    | 4267
 +033C  000340  _GetResource                   ; A9A0               | A9A0
 +033E  000342  MOVEA.L    (A7)+,A0                                 | 205F
@@ -378,7 +378,7 @@ This adv
 +04A4  0004A8  MOVE.L     D4,-(A7)                                 | 2F04
 +04A6  0004AA  MOVE.W     #$0005,-(A7)                             | 3F3C 0005
 +04AA  0004AE  JSR        Anon104             ; 00006950           | 4EBA 64A0
-+04AE  0004B2  JSR        Anon56              ; 00005646           | 4EBA 5192
++04AE  0004B2  JSR        Anon56              ; 00005646           | 4EBA 5192	load and play sound resource
 +04B2  0004B6  CLR.W      -(A7)                                    | 4267
 +04B4  0004B8  MOVE.W     #$FFFF,-(A7)                             | 3F3C FFFF
 +04B8  0004BC  PEA        -$0374(A5)                               | 486D FC8C
@@ -1327,13 +1327,14 @@ Anon1
 +0133  000E51  DC.B       $65                 ; 'e'       formatted| 65
 +0134  000E52  DC.B       $72                 ; 'r'       formatted| 72
 +0135  000E53  DC.B       $20                 ; ' '       formatted| 20
+
 +0136  000E54  CMPI.W     #$0004,-$040C(A5)                        | 0C6D 0004 FBF4
 +013C  000E5A  BEQ        This adv+$037A      ; 0000037E           | 6700 F522
 +0140  000E5E  MOVE.W     #$0001,-$0414(A5)                        | 3B7C 0001 FBEC
 +0146  000E64  ADDQ.L     #$1,$0016(A4)                            | 52AC 0016
 +014A  000E68  CLR.L      -(A7)                                    | 42A7
 +014C  000E6A  MOVE.L     $0026(A4),-(A7)                          | 2F2C 0026
-+0150  000E6E  JSR        Anon61              ; 00005868           | 4EBA 49F8
++0150  000E6E  JSR        Anon61              ; 00005868           | 4EBA 49F8	loadCODE
 +0154  000E72  MOVEA.L    (A7)+,A3                                 | 265F
 +0156  000E74  CLR.W      -(A7)                                    | 4267
 +0158  000E76  MOVE.L     A3,-(A7)                                 | 2F0B
@@ -1345,7 +1346,7 @@ Anon1
 +016C  000E8A  JMP        This adv+$037A      ; 0000037E           | 4EFA F4F2
 +0170  000E8E  CLR.B      ResLoad                                  | 4238 0A5E
 +0174  000E92  CLR.L      -(A7)                                    | 42A7
-+0176  000E94  MOVE.L     #$47434F44,-(A7)    ; 'GCOD'             | 2F3C 4743 4F44
++0176  000E94  MOVE.L     #$47434F44,-(A7)    ; 'GCOD'             | 2F3C 4743 4F44	GCOD
 +017C  000E9A  CLR.W      -(A7)                                    | 4267
 +017E  000E9C  _GetResource                   ; A9A0               | A9A0
 +0180  000E9E  MOVEA.L    (A7)+,A3                                 | 265F
@@ -1355,7 +1356,7 @@ Anon1
 +018E  000EAC  JSR        Anon67              ; 00005A1E           | 4EBA 4B70
 +0192  000EB0  MOVE.L     A3,-(A7)                                 | 2F0B
 +0194  000EB2  _LoadResource                  ; A9A2               | A9A2
-+0196  000EB4  JSR        Anon35              ; 00004A12           | 4EBA 3B5C
++0196  000EB4  JSR        Anon35              ; 00004A12           | 4EBA 3B5C	exitONERROR
 +019A  000EB8  CLR.W      -(A7)                                    | 4267
 +019C  000EBA  MOVE.L     A3,-(A7)                                 | 2F0B
 +019E  000EBC  JSR        Anon1+$01EC         ; 00000F0A           | 4EBA 004C
@@ -1394,24 +1395,25 @@ Anon1
 +0214  000F32  BPL        Anon1+$03B2         ; 000010D0           | 6A00 019C
 +0218  000F36  MOVEA.L    (A3),A0                                  | 2053
 +021A  000F38  MOVE.B     $00(A0,D3.W),D0                          | 1030 3000
-+021E  000F3C  CMPI.B     #$80,D0                                  | 0C00 0080
++021E  000F3C  CMPI.B     #$80,D0                                  | 0C00 0080	IF
 +0222  000F40  BEQ        Anon1+$0262         ; 00000F80           | 6700 003E
-+0226  000F44  CMPI.B     #$87,D0                                  | 0C00 0087
++0226  000F44  CMPI.B     #$87,D0                                  | 0C00 0087	EXIT
 +022A  000F48  BEQ        Anon1+$028A         ; 00000FA8           | 6700 005E
-+022E  000F4C  CMPI.B     #$89,D0                                  | 0C00 0089
++022E  000F4C  CMPI.B     #$89,D0                                  | 0C00 0089	MOVE
 +0232  000F50  BEQ        Anon1+$02A6         ; 00000FC4           | 6700 0072
-+0236  000F54  CMPI.B     #$8B,D0                                  | 0C00 008B
++0236  000F54  CMPI.B     #$8B,D0                                  | 0C00 008B	PRINT
 +023A  000F58  BEQ        Anon1+$02D4         ; 00000FF2           | 6700 0098
-+023E  000F5C  CMPI.B     #$8C,D0                                  | 0C00 008C
++023E  000F5C  CMPI.B     #$8C,D0                                  | 0C00 008C	SOUND
 +0242  000F60  BEQ        Anon1+$0320         ; 0000103E           | 6700 00DC
-+0246  000F64  CMPI.B     #$88,D0                                  | 0C00 0088
++0246  000F64  CMPI.B     #$88,D0                                  | 0C00 0088	END
 +024A  000F68  BEQ        Anon1+$0342         ; 00001060           | 6700 00F6
-+024E  000F6C  CMPI.B     #$8E,D0                                  | 0C00 008E
++024E  000F6C  CMPI.B     #$8E,D0                                  | 0C00 008E	LET
 +0252  000F70  BEQ        Anon1+$035A         ; 00001078           | 6700 0106
-+0256  000F74  CMPI.B     #$95,D0                                  | 0C00 0095
++0256  000F74  CMPI.B     #$95,D0                                  | 0C00 0095	MENU
 +025A  000F78  BEQ        Anon1+$0376         ; 00001094           | 6700 011A
-+025E  000F7C  JMP        Anon36              ; 00004A1C           | 4EFA 3A9E
-+0262  000F80  CMP.W      D5,D6                                    | BC45
++025E  000F7C  JMP        Anon36              ; 00004A1C           | 4EFA 3A9E	exitTOSHELL
+
++0262  000F80  CMP.W      D5,D6                                    | BC45	--- IF
 +0264  000F82  BMI        Anon1+$0278         ; 00000F96           | 6B00 0012
 +0268  000F86  CLR.W      -(A7)                                    | 4267
 +026A  000F88  MOVE.W     D3,-(A7)                                 | 3F03
@@ -1426,7 +1428,7 @@ Anon1
 +0282  000FA0  ADDQ.W     #$1,D5                                   | 5245
 +0284  000FA2  ADDQ.W     #$1,D3                                   | 5243
 +0286  000FA4  JMP        Anon1+$0210         ; 00000F2E           | 4EFA FF88
-+028A  000FA8  CMP.W      D5,D6                                    | BC45
++028A  000FA8  CMP.W      D5,D6                                    | BC45	--- EXIT
 +028C  000FAA  BMI        Anon1+$029A         ; 00000FB8           | 6B00 000C
 +0290  000FAE  MOVE.W     #$0001,$000C(A6)                         | 3D7C 0001 000C
 +0296  000FB4  JMP        Anon1+$03B2         ; 000010D0           | 4EFA 011A
@@ -1434,7 +1436,7 @@ Anon1
 +029C  000FBA  BMI        Anon36              ; 00004A1C           | 6B00 3A60
 +02A0  000FBE  ADDQ.W     #$1,D3                                   | 5243
 +02A2  000FC0  JMP        Anon1+$0210         ; 00000F2E           | 4EFA FF6C
-+02A6  000FC4  CMP.W      D5,D6                                    | BC45
++02A6  000FC4  CMP.W      D5,D6                                    | BC45	--- MOVE
 +02A8  000FC6  BMI        Anon1+$02C4         ; 00000FE2           | 6B00 001A
 +02AC  000FCA  CLR.W      -(A7)                                    | 4267
 +02AE  000FCC  MOVE.W     D3,-(A7)                                 | 3F03
@@ -1449,7 +1451,7 @@ Anon1
 +02CC  000FEA  MOVE.W     (A7)+,D3                                 | 361F
 +02CE  000FEC  ADDQ.W     #$1,D3                                   | 5243
 +02D0  000FEE  JMP        Anon1+$0210         ; 00000F2E           | 4EFA FF3E
-+02D4  000FF2  CMP.W      D5,D6                                    | BC45
++02D4  000FF2  CMP.W      D5,D6                                    | BC45	--- PRINT
 +02D6  000FF4  BMI        Anon1+$0310         ; 0000102E           | 6B00 0038
 +02DA  000FF8  ADDQ.W     #$1,D3                                   | 5243
 +02DC  000FFA  MOVEA.L    (A3),A0                                  | 2053
@@ -1475,19 +1477,19 @@ Anon1
 +0318  001036  MOVE.W     (A7)+,D3                                 | 361F
 +031A  001038  ADDQ.W     #$1,D3                                   | 5243
 +031C  00103A  JMP        Anon1+$0210         ; 00000F2E           | 4EFA FEF2
-+0320  00103E  CMP.W      D5,D6                                    | BC45
++0320  00103E  CMP.W      D5,D6                                    | BC45	--- SOUND
 +0322  001040  BMI        Anon1+$0332         ; 00001050           | 6B00 000E
 +0326  001044  MOVE.W     D3,-(A7)                                 | 3F03
 +0328  001046  ADDQ.W     #$1,(A7)                                 | 5257
 +032A  001048  JSR        Anon9+$0076         ; 00001B1E           | 4EBA 0AD4
-+032E  00104C  JSR        Anon56              ; 00005646           | 4EBA 45F8
++032E  00104C  JSR        Anon56              ; 00005646           | 4EBA 45F8	load and play sound resource
 +0332  001050  CLR.W      -(A7)                                    | 4267
 +0334  001052  MOVE.W     D3,-(A7)                                 | 3F03
 +0336  001054  JSR        Anon9+$0032         ; 00001ADA           | 4EBA 0A84
 +033A  001058  MOVE.W     (A7)+,D3                                 | 361F
 +033C  00105A  ADDQ.W     #$1,D3                                   | 5243
 +033E  00105C  JMP        Anon1+$0210         ; 00000F2E           | 4EFA FED0
-+0342  001060  CMP.W      D5,D6                                    | BC45
++0342  001060  CMP.W      D5,D6                                    | BC45	--- END
 +0344  001062  BMI        Anon1+$034E         ; 0000106C           | 6B00 0008
 +0348  001066  SUBQ.W     #$1,D6                                   | 5346
 +034A  001068  BMI        Anon36              ; 00004A1C           | 6B00 39B2
@@ -1551,9 +1553,9 @@ Anon2
 +0028  001108  JSR        Anon9               ; 00001AA8           | 4EBA 099E
 +002C  00110C  MOVE.W     (A7)+,D3                                 | 361F
 +002E  00110E  MOVEA.L    (A3),A0                                  | 2053
-+0030  001110  CMPI.B     #$84,$00(A0,D3.W)                        | 0C30 0084 3000
++0030  001110  CMPI.B     #$84,$00(A0,D3.W)                        | 0C30 0084 3000	AND
 +0036  001116  BEQ        Anon2+$0050         ; 00001130           | 6700 0018
-+003A  00111A  CMPI.B     #$85,$00(A0,D3.W)                        | 0C30 0085 3000
++003A  00111A  CMPI.B     #$85,$00(A0,D3.W)                        | 0C30 0085 3000	OR
 +0040  001120  BEQ        Anon2+$005C         ; 0000113C           | 6700 001A
 +0044  001124  CMPI.W     #$0001,D4                                | 0C44 0001
 +0048  001128  BEQ        Anon2+$0070         ; 00001150           | 6700 0026
@@ -1765,7 +1767,7 @@ Anon4
 +0028  00140E  JSR        Anon9               ; 00001AA8           | 4EBA 0698
 +002C  001412  MOVE.W     (A7)+,D4                                 | 381F
 +002E  001414  MOVEA.L    (A3),A0                                  | 2053
-+0030  001416  CMPI.B     #$FD,$00(A0,D4.W)                        | 0C30 00FD 4000
++0030  001416  CMPI.B     #$FD,$00(A0,D4.W)                        | 0C30 00FD 4000	end of instruction
 +0036  00141C  BEQ        Anon4+$007A         ; 00001460           | 6700 0042
 +003A  001420  CLR.W      -(A7)                                    | 4267
 +003C  001422  MOVE.W     D4,-(A7)                                 | 3F04
@@ -1774,24 +1776,24 @@ Anon4
 +0044  00142A  MOVE.W     (A7)+,D6                                 | 3C1F
 +0046  00142C  MOVEA.L    (A3),A0                                  | 2053
 +0048  00142E  MOVE.B     $00(A0,D4.W),D0                          | 1030 4000
-+004C  001432  CMPI.B     #$90,D0                                  | 0C00 0090
++004C  001432  CMPI.B     #$90,D0                                  | 0C00 0090	operator -
 +0050  001436  BEQ        Anon4+$006A         ; 00001450           | 6700 0018
-+0054  00143A  CMPI.B     #$91,D0                                  | 0C00 0091
++0054  00143A  CMPI.B     #$91,D0                                  | 0C00 0091	operator *
 +0058  00143E  BEQ        Anon4+$0070         ; 00001456           | 6700 0016
-+005C  001442  CMPI.B     #$92,D0                                  | 0C00 0092
++005C  001442  CMPI.B     #$92,D0                                  | 0C00 0092	operator /
 +0060  001446  BEQ        Anon4+$0076         ; 0000145C           | 6700 0014
-+0064  00144A  ADD.W      D6,D5                                    | DA46
++0064  00144A  ADD.W      D6,D5                                    | DA46	-- ADD
 +0066  00144C  JMP        Anon4+$007A         ; 00001460           | 4EFA 0012
-+006A  001450  SUB.W      D6,D5                                    | 9A46
++006A  001450  SUB.W      D6,D5                                    | 9A46	-- SUBTRACT
 +006C  001452  JMP        Anon4+$007A         ; 00001460           | 4EFA 000C
-+0070  001456  MULU.W     D6,D5                                    | CAC6
++0070  001456  MULU.W     D6,D5                                    | CAC6	-- MULTIPLY
 +0072  001458  JMP        Anon4+$007A         ; 00001460           | 4EFA 0006
-+0076  00145C  EXT.L      D5                                       | 48C5
++0076  00145C  EXT.L      D5                                       | 48C5	-- DIVIDE
 +0078  00145E  DIVU.W     D6,D5                                    | 8AC6
 +007A  001460  MOVEA.L    (A3),A0                                  | 2053
 +007C  001462  CLR.W      D0                                       | 4240
 +007E  001464  MOVE.B     $00(A0,D3.W),D0                          | 1030 3000
-+0082  001468  CMPI.B     #$FF,D0                                  | 0C00 00FF
++0082  001468  CMPI.B     #$FF,D0                                  | 0C00 00FF	variable A1..Z9
 +0086  00146C  BEQ        Anon4+$00C6         ; 000014AC           | 6700 003E
 +008A  001470  TST.W      D5                                       | 4A45
 +008C  001472  BPL        Anon4+$0092         ; 00001478           | 6A00 0004
@@ -1830,24 +1832,24 @@ Anon5
 +001A  0014DC  CLR.W      D0                                       | 4240
 +001C  0014DE  MOVE.B     $00(A0,D3.W),D0                          | 1030 3000
 +0020  0014E2  BPL        Anon5+$0048         ; 0000150A           | 6A00 0026
-+0024  0014E6  CMPI.B     #$A0,D0                                  | 0C00 00A0
++0024  0014E6  CMPI.B     #$A0,D0                                  | 0C00 00A0	TEXT$
 +0028  0014EA  BEQ        Anon5+$0204         ; 000016C6           | 6700 01DA
-+002C  0014EE  CMPI.B     #$A1,D0                                  | 0C00 00A1
++002C  0014EE  CMPI.B     #$A1,D0                                  | 0C00 00A1	CLICK$
 +0030  0014F2  BEQ        Anon5+$0214         ; 000016D6           | 6700 01E2
-+0034  0014F6  CMPI.W     #$00C0,D0                                | 0C40 00C0
-+0038  0014FA  BMI        Anon5+$0288         ; 0000174A           | 6B00 024E
-+003C  0014FE  CMPI.W     #$00C6,D0                                | 0C40 00C6
++0034  0014F6  CMPI.W     #$00C0,D0                                | 0C40 00C0	STORAGE@
++0038  0014FA  BMI        Anon5+$0288         ; 0000174A           | 6B00 024E	to
++003C  0014FE  CMPI.W     #$00C6,D0                                | 0C40 00C6	RANDOMOBJ@
 +0040  001502  BGT        Anon5+$0288         ; 0000174A           | 6E00 0246
 +0044  001506  JMP        Anon5+$0070         ; 00001532           | 4EFA 002A
 +0048  00150A  MOVE.B     $00(A0,D4.W),D0                          | 1030 4000
 +004C  00150E  BPL        Anon5+$0070         ; 00001532           | 6A00 0022
-+0050  001512  CMPI.B     #$A0,D0                                  | 0C00 00A0
++0050  001512  CMPI.B     #$A0,D0                                  | 0C00 00A0	TEXT$
 +0054  001516  BEQ        Anon5+$0206         ; 000016C8           | 6700 01B0
-+0058  00151A  CMPI.B     #$A1,D0                                  | 0C00 00A1
++0058  00151A  CMPI.B     #$A1,D0                                  | 0C00 00A1	CLICK$
 +005C  00151E  BEQ        Anon5+$0216         ; 000016D8           | 6700 01B8
-+0060  001522  CMPI.W     #$00C0,D0                                | 0C40 00C0
-+0064  001526  BMI        Anon5+$0288         ; 0000174A           | 6B00 0222
-+0068  00152A  CMPI.W     #$00C6,D0                                | 0C40 00C6
++0060  001522  CMPI.W     #$00C0,D0                                | 0C40 00C0	STORAGE@
++0064  001526  BMI        Anon5+$0288         ; 0000174A           | 6B00 0222	to
++0068  00152A  CMPI.W     #$00C6,D0                                | 0C40 00C6	RANDOMOBJ@
 +006C  00152E  BGT        Anon5+$0288         ; 0000174A           | 6E00 021A
 +0070  001532  MOVE.B     -$01(A0,D4.W),D0                         | 1030 40FF
 +0074  001536  CMPI.B     #$81,D0                                  | 0C00 0081
@@ -1958,11 +1960,11 @@ Anon5
 +01F8  0016BA  CMP.W      $02(A4,D5.L),D0                          | B074 5802
 +01FC  0016BE  BNE        Anon5+$02D6         ; 00001798           | 6600 00D8
 +0200  0016C2  JMP        Anon5+$02CC         ; 0000178E           | 4EFA 00CA
-+0204  0016C6  MOVE.W     D4,D3                                    | 3604
++0204  0016C6  MOVE.W     D4,D3                                    | 3604	-- TEXT$
 +0206  0016C8  CMPI.W     #$0008,-$0410(A5)                        | 0C6D 0008 FBF0
 +020C  0016CE  BNE        Anon5+$02D6         ; 00001798           | 6600 00C8
 +0210  0016D2  JMP        Anon5+$0220         ; 000016E2           | 4EFA 000E
-+0214  0016D6  MOVE.W     D4,D3                                    | 3604
++0214  0016D6  MOVE.W     D4,D3                                    | 3604	-- CLICK$
 +0216  0016D8  CMPI.W     #$0004,-$0410(A5)                        | 0C6D 0004 FBF0
 +021C  0016DE  BNE        Anon5+$02D6         ; 00001798           | 6600 00B8
 +0220  0016E2  MOVE.B     -$01(A0,D4.W),D5                         | 1A30 40FF
@@ -1971,11 +1973,11 @@ Anon5
 +022A  0016EC  CLR.W      -(A7)                                    | 4267
 +022C  0016EE  PEA        -$0300(A5)                               | 486D FD00
 +0230  0016F2  PEA        -$0200(A5)                               | 486D FE00
-+0234  0016F6  CMPI.B     #$81,D5                                  | 0C05 0081
++0234  0016F6  CMPI.B     #$81,D5                                  | 0C05 0081	operator =
 +0238  0016FA  BEQ        Anon5+$0250         ; 00001712           | 6700 0016
-+023C  0016FE  CMPI.B     #$93,D5                                  | 0C05 0093
++023C  0016FE  CMPI.B     #$93,D5                                  | 0C05 0093	operator == (exact match)
 +0240  001702  BEQ        Anon5+$025E         ; 00001720           | 6700 001C
-+0244  001706  CMPI.B     #$94,D5                                  | 0C05 0094
++0244  001706  CMPI.B     #$94,D5                                  | 0C05 0094	operator << (does not match exactly)
 +0248  00170A  BEQ        Anon5+$026C         ; 0000172E           | 6700 0022
 +024C  00170E  JMP        Anon5+$027A         ; 0000173C           | 4EFA 002C
 +0250  001712  JSR        Anon121             ; 00006D76           | 4EBA 5662
@@ -2004,17 +2006,17 @@ Anon5
 +029A  00175C  MOVE.W     (A7)+,D6                                 | 3C1F
 +029C  00175E  MOVEA.L    (A3),A0                                  | 2053
 +029E  001760  MOVE.B     -$01(A0,D4.W),D0                         | 1030 40FF
-+02A2  001764  CMPI.B     #$82,D0                                  | 0C00 0082
++02A2  001764  CMPI.B     #$82,D0                                  | 0C00 0082	operator <
 +02A6  001768  BEQ        Anon5+$02BC         ; 0000177E           | 6700 0014
-+02AA  00176C  CMPI.B     #$83,D0                                  | 0C00 0083
++02AA  00176C  CMPI.B     #$83,D0                                  | 0C00 0083	operator >
 +02AE  001770  BEQ        Anon5+$02C6         ; 00001788           | 6700 0016
 +02B2  001774  CMP.W      D5,D6                                    | BC45
 +02B4  001776  BNE        Anon5+$02D6         ; 00001798           | 6600 0020
 +02B8  00177A  JMP        Anon5+$02CC         ; 0000178E           | 4EFA 0012
-+02BC  00177E  CMP.W      D5,D6                                    | BC45
++02BC  00177E  CMP.W      D5,D6                                    | BC45	-- operator <
 +02BE  001780  BLE        Anon5+$02D6         ; 00001798           | 6F00 0016
 +02C2  001784  JMP        Anon5+$02CC         ; 0000178E           | 4EFA 0008
-+02C6  001788  CMP.W      D5,D6                                    | BC45
++02C6  001788  CMP.W      D5,D6                                    | BC45	-- operator >
 +02C8  00178A  BPL        Anon5+$02D6         ; 00001798           | 6A00 000C
 +02CC  00178E  MOVE.W     #$0001,$000A(A6)                         | 3D7C 0001 000A
 +02D2  001794  JMP        Anon5+$02E4         ; 000017A6           | 4EFA 0010
@@ -2067,7 +2069,7 @@ Anon7
 +0022  001842  JSR        Anon9+$0076         ; 00001B1E           | 4EBA 02DA
 +0026  001846  CLR.B      ResLoad                                  | 4238 0A5E
 +002A  00184A  CLR.L      -(A7)                                    | 42A7
-+002C  00184C  MOVE.L     #$4153434E,-(A7)    ; 'ASCN'             | 2F3C 4153 434E
++002C  00184C  MOVE.L     #$4153434E,-(A7)    ; 'ASCN'             | 2F3C 4153 434E	ASCN
 +0032  001852  PEA        -$0300(A5)                               | 486D FD00
 +0036  001856  _GetNamedResource              ; A9A1               | A9A1
 +0038  001858  MOVE.L     (A7)+,D4                                 | 281F
@@ -2083,7 +2085,7 @@ Anon7
 +005A  00187A  JMP        Anon7+$0192         ; 000019B2           | 4EFA 0136
 +005E  00187E  CLR.B      ResLoad                                  | 4238 0A5E
 +0062  001882  CLR.L      -(A7)                                    | 42A7
-+0064  001884  MOVE.L     #$41434852,-(A7)    ; 'ACHR'             | 2F3C 4143 4852
++0064  001884  MOVE.L     #$41434852,-(A7)    ; 'ACHR'             | 2F3C 4143 4852	ACHR
 +006A  00188A  PEA        -$0300(A5)                               | 486D FD00
 +006E  00188E  _GetNamedResource              ; A9A1               | A9A1
 +0070  001890  MOVE.L     (A7)+,D4                                 | 281F
@@ -2099,7 +2101,7 @@ Anon7
 +0092  0018B2  JMP        Anon7+$0192         ; 000019B2           | 4EFA 00FE
 +0096  0018B6  CLR.B      ResLoad                                  | 4238 0A5E
 +009A  0018BA  CLR.L      -(A7)                                    | 42A7
-+009C  0018BC  MOVE.L     #$414F424A,-(A7)    ; 'AOBJ'             | 2F3C 414F 424A
++009C  0018BC  MOVE.L     #$414F424A,-(A7)    ; 'AOBJ'             | 2F3C 414F 424A	AOBJ
 +00A2  0018C2  PEA        -$0300(A5)                               | 486D FD00
 +00A6  0018C6  _GetNamedResource              ; A9A1               | A9A1
 +00A8  0018C8  MOVE.L     (A7)+,D4                                 | 281F
@@ -2113,30 +2115,30 @@ Anon7
 +00C2  0018E2  JSR        Anon12              ; 00001BCC           | 4EBA 02E8
 +00C6  0018E6  MOVE.L     (A7)+,$000A(A6)                          | 2D5F 000A
 +00CA  0018EA  JMP        Anon7+$0192         ; 000019B2           | 4EFA 00C6
-+00CE  0018EE  CMPI.B     #$C0,D0                                  | 0C00 00C0
++00CE  0018EE  CMPI.B     #$C0,D0                                  | 0C00 00C0	STORAGE@
 +00D2  0018F2  BEQ        Anon7+$010A         ; 0000192A           | 6700 0036
-+00D6  0018F6  CMPI.B     #$C1,D0                                  | 0C00 00C1
++00D6  0018F6  CMPI.B     #$C1,D0                                  | 0C00 00C1	SCENE@
 +00DA  0018FA  BEQ        Anon7+$0112         ; 00001932           | 6700 0036
-+00DE  0018FE  CMPI.B     #$C2,D0                                  | 0C00 00C2
++00DE  0018FE  CMPI.B     #$C2,D0                                  | 0C00 00C2	PLAYER@
 +00E2  001902  BEQ        Anon7+$011C         ; 0000193C           | 6700 0038
-+00E6  001906  CMPI.B     #$C3,D0                                  | 0C00 00C3
++00E6  001906  CMPI.B     #$C3,D0                                  | 0C00 00C3	MONSTER@
 +00EA  00190A  BEQ        Anon7+$0126         ; 00001946           | 6700 003A
-+00EE  00190E  CMPI.B     #$C4,D0                                  | 0C00 00C4
++00EE  00190E  CMPI.B     #$C4,D0                                  | 0C00 00C4	RANDOMSCN@
 +00F2  001912  BEQ        Anon7+$0130         ; 00001950           | 6700 003C
-+00F6  001916  CMPI.B     #$C5,D0                                  | 0C00 00C5
++00F6  001916  CMPI.B     #$C5,D0                                  | 0C00 00C5	RANDOMCHR@
 +00FA  00191A  BEQ        Anon7+$014C         ; 0000196C           | 6700 0050
-+00FE  00191E  CMPI.B     #$C6,D0                                  | 0C00 00C6
++00FE  00191E  CMPI.B     #$C6,D0                                  | 0C00 00C6	RANDOMOBJ@
 +0102  001922  BEQ        Anon7+$017A         ; 0000199A           | 6700 0076
 +0106  001926  JMP        Anon36              ; 00004A1C           | 4EFA 30F4
-+010A  00192A  CLR.L      $000A(A6)                                | 42AE 000A
++010A  00192A  CLR.L      $000A(A6)                                | 42AE 000A	-- STORAGE@
 +010E  00192E  JMP        Anon7+$0192         ; 000019B2           | 4EFA 0082
-+0112  001932  MOVE.L     $0026(A4),$000A(A6)                      | 2D6C 0026 000A
++0112  001932  MOVE.L     $0026(A4),$000A(A6)                      | 2D6C 0026 000A	-- SCENE@
 +0118  001938  JMP        Anon7+$0192         ; 000019B2           | 4EFA 0078
-+011C  00193C  MOVE.L     $001E(A4),$000A(A6)                      | 2D6C 001E 000A
++011C  00193C  MOVE.L     $001E(A4),$000A(A6)                      | 2D6C 001E 000A	-- PLAYER@
 +0122  001942  JMP        Anon7+$0192         ; 000019B2           | 4EFA 006E
-+0126  001946  MOVE.L     $0022(A4),$000A(A6)                      | 2D6C 0022 000A
++0126  001946  MOVE.L     $0022(A4),$000A(A6)                      | 2D6C 0022 000A	-- MONSTER@
 +012C  00194C  JMP        Anon7+$0192         ; 000019B2           | 4EFA 0064
-+0130  001950  CLR.W      -(A7)                                    | 4267
++0130  001950  CLR.W      -(A7)                                    | 4267	-- RANDOMSCN@
 +0132  001952  MOVE.W     $0000(A4),-(A7)                          | 3F2C 0000
 +0136  001956  JSR        Anon93              ; 00006680           | 4EBA 4D28
 +013A  00195A  MOVE.W     (A7)+,D0                                 | 301F
@@ -2145,7 +2147,7 @@ Anon7
 +0140  001960  JSR        Anon94              ; 000066BE           | 4EBA 4D5C
 +0144  001964  MOVE.L     (A7)+,$000A(A6)                          | 2D5F 000A
 +0148  001968  JMP        Anon7+$0192         ; 000019B2           | 4EFA 0048
-+014C  00196C  CMPI.W     #$0002,$0002(A4)                         | 0C6C 0002 0002
++014C  00196C  CMPI.W     #$0002,$0002(A4)                         | 0C6C 0002 0002	-- RANDOMCHR@
 +0152  001972  BMI        Anon7+$0192         ; 000019B2           | 6B00 003E
 +0156  001976  CLR.W      -(A7)                                    | 4267
 +0158  001978  MOVE.W     $0002(A4),-(A7)                          | 3F2C 0002
@@ -2159,7 +2161,7 @@ Anon7
 +0170  001990  BEQ.S      Anon7+$0156         ; 00001976           | 67E4
 +0172  001992  MOVE.L     D0,$000A(A6)                             | 2D40 000A
 +0176  001996  JMP        Anon7+$0192         ; 000019B2           | 4EFA 001A
-+017A  00199A  CLR.W      -(A7)                                    | 4267
++017A  00199A  CLR.W      -(A7)                                    | 4267	-- RANDOMOBJ@
 +017C  00199C  MOVE.W     $0004(A4),-(A7)                          | 3F2C 0004
 +0180  0019A0  JSR        Anon93              ; 00006680           | 4EBA 4CDE
 +0184  0019A4  MOVE.W     (A7)+,D0                                 | 301F
@@ -2186,35 +2188,35 @@ Anon8
 +0022  0019E0  _DECSTR68K                     ; A9EE               | A9EE
 +0024  0019E2  MOVE.W     D0,$000A(A6)                             | 3D40 000A
 +0028  0019E6  JMP        Anon8+$00E2         ; 00001AA0           | 4EFA 00B8
-+002C  0019EA  CMPI.B     #$B0,D0                                  | 0C00 00B0
++002C  0019EA  CMPI.B     #$B0,D0                                  | 0C00 00B0	VISITS#
 +0030  0019EE  BEQ        Anon8+$0070         ; 00001A2E           | 6700 003E
-+0034  0019F2  CMPI.B     #$B1,D0                                  | 0C00 00B1
++0034  0019F2  CMPI.B     #$B1,D0                                  | 0C00 00B1	RANDOM#
 +0038  0019F6  BEQ        Anon8+$007A         ; 00001A38           | 6700 0040
-+003C  0019FA  CMPI.B     #$B2,D0                                  | 0C00 00B2
++003C  0019FA  CMPI.B     #$B2,D0                                  | 0C00 00B2	LOOP#
 +0040  0019FE  BEQ        Anon8+$008C         ; 00001A4A           | 6700 004A
-+0044  001A02  CMPI.B     #$B3,D0                                  | 0C00 00B3
++0044  001A02  CMPI.B     #$B3,D0                                  | 0C00 00B3	VICTORY#
 +0048  001A06  BEQ        Anon8+$0096         ; 00001A54           | 6700 004C
-+004C  001A0A  CMPI.B     #$B4,D0                                  | 0C00 00B4
++004C  001A0A  CMPI.B     #$B4,D0                                  | 0C00 00B4	BADCOPY#
 +0050  001A0E  BEQ        Anon8+$00A0         ; 00001A5E           | 6700 004E
-+0054  001A12  CMPI.W     #$00D8,D0                                | 0C40 00D8
++0054  001A12  CMPI.W     #$00D8,D0                                | 0C40 00D8	PHYS.SPE.BAS
 +0058  001A16  BLE        Anon8+$00AA         ; 00001A68           | 6F00 0050
-+005C  001A1A  CMPI.W     #$00E8,D0                                | 0C40 00E8
++005C  001A1A  CMPI.W     #$00E8,D0                                | 0C40 00E8	PHYS.SPE.CUR
 +0060  001A1E  BLE        Anon8+$00BC         ; 00001A7A           | 6F00 005A
-+0064  001A22  CMPI.B     #$FF,D0                                  | 0C00 00FF
++0064  001A22  CMPI.B     #$FF,D0                                  | 0C00 00FF	VAR
 +0068  001A26  BEQ        Anon8+$00D6         ; 00001A94           | 6700 006C
 +006C  001A2A  JMP        Anon36              ; 00004A1C           | 4EFA 2FF0
-+0070  001A2E  MOVE.W     $0014(A4),$000A(A6)                      | 3D6C 0014 000A
++0070  001A2E  MOVE.W     $0014(A4),$000A(A6)                      | 3D6C 0014 000A	-- VISITS#
 +0076  001A34  JMP        Anon8+$00E2         ; 00001AA0           | 4EFA 006A
-+007A  001A38  CLR.W      -(A7)                                    | 4267
++007A  001A38  CLR.W      -(A7)                                    | 4267	-- RANDOM#
 +007C  001A3A  MOVE.W     #$0064,-(A7)                             | 3F3C 0064
 +0080  001A3E  JSR        Anon93              ; 00006680           | 4EBA 4C40
 +0084  001A42  MOVE.W     (A7)+,$000A(A6)                          | 3D5F 000A
 +0088  001A46  JMP        Anon8+$00E2         ; 00001AA0           | 4EFA 0058
-+008C  001A4A  MOVE.W     $0018(A4),$000A(A6)                      | 3D6C 0018 000A
++008C  001A4A  MOVE.W     $0018(A4),$000A(A6)                      | 3D6C 0018 000A	-- LOOP#
 +0092  001A50  JMP        Anon8+$00E2         ; 00001AA0           | 4EFA 004E
-+0096  001A54  MOVE.W     $001C(A4),$000A(A6)                      | 3D6C 001C 000A
++0096  001A54  MOVE.W     $001C(A4),$000A(A6)                      | 3D6C 001C 000A	-- VICTORY#
 +009C  001A5A  JMP        Anon8+$00E2         ; 00001AA0           | 4EFA 0044
-+00A0  001A5E  MOVE.W     -$03CA(A5),$000A(A6)                     | 3D6D FC36 000A
++00A0  001A5E  MOVE.W     -$03CA(A5),$000A(A6)                     | 3D6D FC36 000A	-- BADCOPY#
 +00A6  001A64  JMP        Anon8+$00E2         ; 00001AA0           | 4EFA 003A
 +00AA  001A68  ANDI.W     #$000F,D0                                | 0240 000F
 +00AE  001A6C  CLR.W      D1                                       | 4241
@@ -2269,7 +2271,7 @@ Anon9
 +0058  001B00  MOVEA.L    (A3),A0                                  | 2053
 +005A  001B02  CMP.W      -$03CC(A5),D1                            | B26D FC34
 +005E  001B06  BPL        Anon36              ; 00004A1C           | 6A00 2F14
-+0062  001B0A  CMPI.B     #$FE,$00(A0,D1.W)                        | 0C30 00FE 1000
++0062  001B0A  CMPI.B     #$FE,$00(A0,D1.W)                        | 0C30 00FE 1000	THEN
 +0068  001B10  BEQ        Anon9+$0072         ; 00001B1A           | 6700 0008
 +006C  001B14  ADDQ.W     #$1,D1                                   | 5241
 +006E  001B16  JMP        Anon9+$005A         ; 00001B02           | 4EFA FFEA
@@ -2592,7 +2594,7 @@ Anon13
 +0336  001F3A  MOVE.W     (A7)+,D6                                 | 3C1F
 +0338  001F3C  CLR.L      -(A7)                                    | 42A7
 +033A  001F3E  MOVE.L     D3,-(A7)                                 | 2F03
-+033C  001F40  JSR        Anon62              ; 000058AC           | 4EBA 396A
++033C  001F40  JSR        Anon62              ; 000058AC           | 4EBA 396A	loadCHARACTER
 +0340  001F44  MOVEA.L    (A7)+,A0                                 | 205F
 +0342  001F46  MOVEA.L    (A0),A0                                  | 2050
 +0344  001F48  MOVE.W     (A0),D0                                  | 3010
@@ -2922,7 +2924,7 @@ Anon13
 +07F8  0023FC  MOVE.W     (A7)+,D6                                 | 3C1F
 +07FA  0023FE  CLR.L      -(A7)                                    | 42A7
 +07FC  002400  MOVE.L     D4,-(A7)                                 | 2F04
-+07FE  002402  JSR        Anon62              ; 000058AC           | 4EBA 34A8
++07FE  002402  JSR        Anon62              ; 000058AC           | 4EBA 34A8	loadCHARACTER
 +0802  002406  MOVEA.L    (A7)+,A0                                 | 205F
 +0804  002408  MOVEA.L    (A0),A0                                  | 2050
 +0806  00240A  MOVE.W     (A0),D0                                  | 3010
@@ -3638,7 +3640,7 @@ Anon15
 +0008  002D8A  BMI        Anon15+$0066        ; 00002DE8           | 6B00 005C
 +000C  002D8E  CLR.L      -(A7)                                    | 42A7
 +000E  002D90  MOVE.L     D5,-(A7)                                 | 2F05
-+0010  002D92  JSR        Anon62              ; 000058AC           | 4EBA 2B18
++0010  002D92  JSR        Anon62              ; 000058AC           | 4EBA 2B18	loadCHARACTER
 +0014  002D96  MOVEA.L    (A7)+,A0                                 | 205F
 +0016  002D98  MOVEA.L    (A0),A0                                  | 2050
 +0018  002D9A  MOVE.W     (A0),D2                                  | 3410
@@ -4896,7 +4898,7 @@ Anon21
 +049C  003426  ADD.W      D1,D6                                    | DC41
 +049E  003428  CLR.L      -(A7)                                    | 42A7
 +04A0  00342A  MOVE.L     D4,-(A7)                                 | 2F04
-+04A2  00342C  JSR        Anon62              ; 000058AC           | 4EBA 247E
++04A2  00342C  JSR        Anon62              ; 000058AC           | 4EBA 247E	loadCHARACTER
 +04A6  003430  MOVEA.L    (A7)+,A3                                 | 265F
 +04A8  003432  CMP.W      D7,D6                                    | BC47
 +04AA  003434  BPL        Anon21+$0508        ; 00003492           | 6A00 005C
@@ -5824,7 +5826,7 @@ Anon22
 +0018  00400A  MOVE.W     (A7)+,D6                                 | 3C1F
 +001A  00400C  CLR.L      -(A7)                                    | 42A7
 +001C  00400E  MOVE.L     $000A(A6),-(A7)                          | 2F2E 000A
-+0020  004012  JSR        Anon62              ; 000058AC           | 4EBA 1898
++0020  004012  JSR        Anon62              ; 000058AC           | 4EBA 1898	loadCHARACTER
 +0024  004016  MOVEA.L    (A7)+,A0                                 | 205F
 +0026  004018  MOVEA.L    (A0),A0                                  | 2050
 +0028  00401A  MOVE.W     (A0),D0                                  | 3010
@@ -6308,7 +6310,7 @@ Anon23
 +037E  004422  BMI        Anon23+$03A0        ; 00004444           | 6B00 0020
 +0382  004426  CLR.L      -(A7)                                    | 42A7
 +0384  004428  MOVE.L     D5,-(A7)                                 | 2F05
-+0386  00442A  JSR        Anon62              ; 000058AC           | 4EBA 1480
++0386  00442A  JSR        Anon62              ; 000058AC           | 4EBA 1480	loadCHARACTER
 +038A  00442E  MOVEA.L    (A7)+,A3                                 | 265F
 +038C  004430  MOVEA.L    (A3),A0                                  | 2053
 +038E  004432  MOVE.W     (A0),D0                                  | 3010
@@ -6339,7 +6341,7 @@ Anon23
 +03D8  00447C  MOVE.L     (A7)+,D5                                 | 2A1F
 +03DA  00447E  CLR.L      -(A7)                                    | 42A7
 +03DC  004480  MOVE.L     D5,-(A7)                                 | 2F05
-+03DE  004482  JSR        Anon62              ; 000058AC           | 4EBA 1428
++03DE  004482  JSR        Anon62              ; 000058AC           | 4EBA 1428	loadCHARACTER
 +03E2  004486  MOVEA.L    (A7)+,A3                                 | 265F
 +03E4  004488  MOVEA.L    (A3),A0                                  | 2053
 +03E6  00448A  MOVE.W     (A0),D0                                  | 3010
@@ -6593,7 +6595,7 @@ Anon24
 +0018  004850  _Pack3                         ; A9EA               | A9EA
 +001A  004852  TST.B      -$0200(A5)                               | 4A2D FE00
 +001E  004856  RTS                                                 | 4E75
-Anon25
+Anon25 - createFILE
 +0000  004858  LEA        -$0300(A5),A0                            | 41ED FD00
 +0004  00485C  LEA        -$0346(A5),A1                            | 43ED FCBA
 +0008  004860  CLR.L      $000C(A0)                                | 42A8 000C
@@ -6605,7 +6607,7 @@ Anon25
 +0020  004878  CMPI.W     #$FFD0,D0                                | 0C40 FFD0
 +0024  00487C  BNE        Anon36+$005C        ; 00004A78           | 6600 01FA
 +0028  004880  RTS                                                 | 4E75
-Anon26
+Anon26 - setFILEINFO
 +0000  004882  LEA        -$0300(A5),A0                            | 41ED FD00
 +0004  004886  LEA        -$0346(A5),A1                            | 43ED FCBA
 +0008  00488A  CLR.L      $000C(A0)                                | 42A8 000C
@@ -6621,7 +6623,7 @@ Anon26
 +003A  0048BC  _SetFileInfo                   ; A00D               | A00D
 +003C  0048BE  BNE        Anon36+$005C        ; 00004A78           | 6600 01B8
 +0040  0048C2  RTS                                                 | 4E75
-Anon27
+Anon27 - openFILE
 +0000  0048C4  LEA        -$0300(A5),A0                            | 41ED FD00
 +0004  0048C8  LEA        -$0346(A5),A1                            | 43ED FCBA
 +0008  0048CC  CLR.L      $000C(A0)                                | 42A8 000C
@@ -6633,7 +6635,7 @@ Anon27
 +0024  0048E8  _Open                          ; A000               | A000
 +0026  0048EA  BNE        Anon36+$005C        ; 00004A78           | 6600 018C
 +002A  0048EE  RTS                                                 | 4E75
-Anon28
+Anon28 - writeFILE
 +0000  0048F0  LEA        -$0300(A5),A0                            | 41ED FD00
 +0004  0048F4  MOVE.L     -$0394(A5),$0020(A0)                     | 216D FC6C 0020
 +000A  0048FA  MOVE.L     -$0390(A5),$0024(A0)                     | 216D FC70 0024
@@ -6720,11 +6722,11 @@ Anon34
 +0022  004A0C  MOVEA.L    (A7)+,A0                                 | 205F
 +0024  004A0E  ADDQ.L     #$4,A7                                   | 588F
 +0026  004A10  JMP        (A0)                                     | 4ED0
-Anon35
+Anon35 - exitONERROR
 +0000  004A12  TST.W      ResErr                                   | 4A78 0A60
 +0004  004A16  BNE        Anon36              ; 00004A1C           | 6600 0004
 +0008  004A1A  RTS                                                 | 4E75
-Anon36
+Anon36 - exitTOSHELL
 +0000  004A1C  MOVE.W     #$000A,D0                                | 303C 000A
 +0004  004A20  _SysError                      ; A9C9               | A9C9
 +0006  004A22  MOVEA.L    CurrentA5,A5                             | 2A78 0904
@@ -6743,10 +6745,10 @@ Anon36
 +0040  004A5C  _GetVolInfo                    ; A007               | A007
 +0042  004A5E  BNE        Anon36+$005C        ; 00004A78           | 6600 0018
 +0046  004A62  MOVE.W     $0016(A0),-$03C6(A5)                     | 3B68 0016 FC3A
-+004C  004A68  JSR        Anon25              ; 00004858           | 4EBA FDEE
-+0050  004A6C  JSR        Anon26              ; 00004882           | 4EBA FE14
-+0054  004A70  JSR        Anon27              ; 000048C4           | 4EBA FE52
-+0058  004A74  JSR        Anon28              ; 000048F0           | 4EBA FE7A
++004C  004A68  JSR        Anon25              ; 00004858           | 4EBA FDEE	createFILE
++0050  004A6C  JSR        Anon26              ; 00004882           | 4EBA FE14	setFILEINFO
++0054  004A70  JSR        Anon27              ; 000048C4           | 4EBA FE52	openFILE
++0058  004A74  JSR        Anon28              ; 000048F0           | 4EBA FE7A	writeFILE
 +005C  004A78  MOVEA.L    CurrentA5,A5                             | 2A78 0904
 +0060  004A7C  JSR        Anon66              ; 000059E4           | 4EBA 0F66
 +0064  004A80  LEA        -$0300(A5),A0                            | 41ED FD00
@@ -6817,7 +6819,7 @@ Anon37
 +0038  004B06  BMI        Anon37+$0058        ; 00004B26           | 6B00 001E
 +003C  004B0A  CLR.L      -(A7)                                    | 42A7
 +003E  004B0C  MOVE.L     D0,-(A7)                                 | 2F00
-+0040  004B0E  JSR        Anon62              ; 000058AC           | 4EBA 0D9C
++0040  004B0E  JSR        Anon62              ; 000058AC           | 4EBA 0D9C	loadCHARACTER
 +0044  004B12  MOVEA.L    (A7)+,A3                                 | 265F
 +0046  004B14  CLR.W      -(A7)                                    | 4267
 +0048  004B16  MOVE.L     A3,-(A7)                                 | 2F0B
@@ -6840,7 +6842,7 @@ Anon37
 +0084  004B52  BNE        Anon37+$00A4        ; 00004B72           | 6600 001E
 +0088  004B56  CLR.L      -(A7)                                    | 42A7
 +008A  004B58  MOVE.L     D5,-(A7)                                 | 2F05
-+008C  004B5A  JSR        Anon63              ; 000058F0           | 4EBA 0D94
++008C  004B5A  JSR        Anon63              ; 000058F0           | 4EBA 0D94	loadOBJECT
 +0090  004B5E  MOVEA.L    (A7)+,A3                                 | 265F
 +0092  004B60  CLR.W      -(A7)                                    | 4267
 +0094  004B62  MOVE.L     A3,-(A7)                                 | 2F0B
@@ -6865,7 +6867,7 @@ Anon37
 +00D6  004BA4  BNE        Anon37+$00F6        ; 00004BC4           | 6600 001E
 +00DA  004BA8  CLR.L      -(A7)                                    | 42A7
 +00DC  004BAA  MOVE.L     D5,-(A7)                                 | 2F05
-+00DE  004BAC  JSR        Anon63              ; 000058F0           | 4EBA 0D42
++00DE  004BAC  JSR        Anon63              ; 000058F0           | 4EBA 0D42	loadOBJECT
 +00E2  004BB0  MOVEA.L    (A7)+,A3                                 | 265F
 +00E4  004BB2  CLR.W      -(A7)                                    | 4267
 +00E6  004BB4  MOVE.L     A3,-(A7)                                 | 2F0B
@@ -6881,7 +6883,7 @@ Anon37
 +0106  004BD4  PEA        -$0200(A5)                               | 486D FE00
 +010A  004BD8  _GetResInfo                    ; A9A8               | A9A8
 +010C  004BDA  MOVE.W     #$0004,-$0410(A5)                        | 3B7C 0004 FBF0
-+0112  004BE0  JMP        Anon1+$0136         ; 00000E54           | 4EFA C272
++0112  004BE0  JMP        Anon1+$0136         ; 00000E54           | 4EFA C272	load
 +0116  004BE4  LINK       A6,#$0000                                | 4E56 0000
 +011A  004BE8  MOVEM.L    D3-D5/A2-A4,-(A7)                        | 48E7 1C38
 +011E  004BEC  MOVE.L     $0008(A6),D3                             | 262E 0008
@@ -7040,7 +7042,7 @@ Anon41
 +0008  004DB4  BNE        Anon41+$0022        ; 00004DCE           | 6600 0018
 +000C  004DB8  CLR.L      -(A7)                                    | 42A7
 +000E  004DBA  MOVE.L     $0008(A6),-(A7)                          | 2F2E 0008
-+0012  004DBE  JSR        Anon63              ; 000058F0           | 4EBA 0B30
++0012  004DBE  JSR        Anon63              ; 000058F0           | 4EBA 0B30	loadOBJECT
 +0016  004DC2  JSR        Anon52              ; 000054F4           | 4EBA 0730
 +001A  004DC6  JSR        Anon43              ; 00004E00           | 4EBA 0038
 +001E  004DCA  JSR        Anon44              ; 00004E56           | 4EBA 008A
@@ -7054,7 +7056,7 @@ Anon42
 +0008  004DDE  BNE        Anon42+$0022        ; 00004DF8           | 6600 0018
 +000C  004DE2  CLR.L      -(A7)                                    | 42A7
 +000E  004DE4  MOVE.L     $0008(A6),-(A7)                          | 2F2E 0008
-+0012  004DE8  JSR        Anon62              ; 000058AC           | 4EBA 0AC2
++0012  004DE8  JSR        Anon62              ; 000058AC           | 4EBA 0AC2	loadCHARACTER
 +0016  004DEC  JSR        Anon52              ; 000054F4           | 4EBA 0706
 +001A  004DF0  JSR        Anon43              ; 00004E00           | 4EBA 000E
 +001E  004DF4  JSR        Anon44              ; 00004E56           | 4EBA 0060
@@ -7113,7 +7115,7 @@ Anon46
 +0000  004E92  MOVEM.L    D5-D7,-(A7)                              | 48E7 0700
 +0004  004E96  CLR.L      -(A7)                                    | 42A7
 +0006  004E98  MOVE.L     $0026(A4),-(A7)                          | 2F2C 0026
-+000A  004E9C  JSR        Anon59              ; 000057E0           | 4EBA 0942
++000A  004E9C  JSR        Anon59              ; 000057E0           | 4EBA 0942	loadSCENE
 +000E  004EA0  JSR        Anon47              ; 00004F3A           | 4EBA 0098
 +0012  004EA4  MOVE.W     #$0001,D7                                | 3E3C 0001
 +0016  004EA8  CLR.L      -(A7)                                    | 42A7
@@ -7129,7 +7131,7 @@ Anon46
 +003A  004ECC  BNE        Anon46+$004A        ; 00004EDC           | 6600 000E
 +003E  004ED0  CLR.L      -(A7)                                    | 42A7
 +0040  004ED2  MOVE.L     D5,-(A7)                                 | 2F05
-+0042  004ED4  JSR        Anon63              ; 000058F0           | 4EBA 0A1A
++0042  004ED4  JSR        Anon63              ; 000058F0           | 4EBA 0A1A	loadOBJECT
 +0046  004ED8  JSR        Anon47              ; 00004F3A           | 4EBA 0060
 +004A  004EDC  ADDQ.W     #$1,D7                                   | 5247
 +004C  004EDE  JMP        Anon46+$0016        ; 00004EA8           | 4EFA FFC8
@@ -7147,7 +7149,7 @@ Anon46
 +0078  004F0A  BNE        Anon46+$0088        ; 00004F1A           | 6600 000E
 +007C  004F0E  CLR.L      -(A7)                                    | 42A7
 +007E  004F10  MOVE.L     D5,-(A7)                                 | 2F05
-+0080  004F12  JSR        Anon63              ; 000058F0           | 4EBA 09DC
++0080  004F12  JSR        Anon63              ; 000058F0           | 4EBA 09DC	loadOBJECT
 +0084  004F16  JSR        Anon47              ; 00004F3A           | 4EBA 0022
 +0088  004F1A  ADDQ.W     #$1,D7                                   | 5247
 +008A  004F1C  JMP        Anon46+$0054        ; 00004EE6           | 4EFA FFC8
@@ -7155,7 +7157,7 @@ Anon46
 +0092  004F24  BMI        Anon46+$00A2        ; 00004F34           | 6B00 000E
 +0096  004F28  CLR.L      -(A7)                                    | 42A7
 +0098  004F2A  MOVE.L     D0,-(A7)                                 | 2F00
-+009A  004F2C  JSR        Anon62              ; 000058AC           | 4EBA 097E
++009A  004F2C  JSR        Anon62              ; 000058AC           | 4EBA 097E	loadCHARACTER
 +009E  004F30  JSR        Anon47              ; 00004F3A           | 4EBA 0008
 +00A2  004F34  MOVEM.L    (A7)+,D5-D7                              | 4CDF 00E0
 +00A6  004F38  RTS                                                 | 4E75
@@ -7724,6 +7726,11 @@ Anon54
 Anon55
 +0000  005642  CLR.W      D0                                       | 4240
 +0002  005644  RTS                                                 | 4E75
+
+-------------------------------------------------------------------
+LOAD AND PLAY SOUND RESOURCE
+-------------------------------------------------------------------
+
 Anon56
 +0000  005646  MOVEM.L    D3/A3,-(A7)                              | 48E7 1010
 +0004  00564A  MOVEA.L    ROMBase,A0                               | 2078 02AE
@@ -7736,7 +7743,7 @@ Anon56
 +0022  005668  BEQ        Anon56+$00B4        ; 000056FA           | 6700 0090
 +0026  00566C  CLR.B      ResLoad                                  | 4238 0A5E
 +002A  005670  CLR.L      -(A7)                                    | 42A7
-+002C  005672  MOVE.L     #$41534E44,-(A7)    ; 'ASND'             | 2F3C 4153 4E44
++002C  005672  MOVE.L     #$41534E44,-(A7)    ; 'ASND'             | 2F3C 4153 4E44	ASND
 +0032  005678  PEA        -$0300(A5)                               | 486D FD00
 +0036  00567C  _GetNamedResource              ; A9A1               | A9A1
 +0038  00567E  MOVEA.L    (A7)+,A3                                 | 265F
@@ -7754,7 +7761,7 @@ Anon56
 +005E  0056A4  _ResrvMem                      ; A140               | A140
 +0060  0056A6  MOVE.L     A3,-(A7)                                 | 2F0B
 +0062  0056A8  _LoadResource                  ; A9A2               | A9A2
-+0064  0056AA  JSR        Anon35              ; 00004A12           | 4EBA F366
++0064  0056AA  JSR        Anon35              ; 00004A12           | 4EBA F366	exitONERROR
 +0068  0056AE  JSR        Anon65              ; 00005994           | 4EBA 02E4
 +006C  0056B2  MOVEA.L    A3,A0                                    | 204B
 +006E  0056B4  _HLock                         ; A029               | A029
@@ -7845,11 +7852,16 @@ Anon58
 +0028  0057D8  SUB.W      D0,D1                                    | 9240
 +002A  0057DA  MOVE.B     D1,$00(A2,D2.W)                          | 1581 2000
 +002E  0057DE  RTS                                                 | 4E75
-Anon59
+
+-------------------------------------------------------------------
+LOAD GAME RESOURCES
+-------------------------------------------------------------------
+
+Anon59 - loadSCENE
 +0000  0057E0  LINK       A6,#$0000                                | 4E56 0000
 +0004  0057E4  CLR.B      ResLoad                                  | 4238 0A5E
 +0008  0057E8  CLR.L      -(A7)                                    | 42A7
-+000A  0057EA  MOVE.L     #$4153434E,-(A7)    ; 'ASCN'             | 2F3C 4153 434E
++000A  0057EA  MOVE.L     #$4153434E,-(A7)    ; 'ASCN'             | 2F3C 4153 434E	ASCN
 +0010  0057F0  MOVE.L     $0008(A6),D0                             | 202E 0008
 +0014  0057F4  MOVE.W     $00(A4,D0.L),-(A7)                       | 3F34 0800
 +0018  0057F8  _GetResource                   ; A9A0               | A9A0
@@ -7861,16 +7873,17 @@ Anon59
 +002E  00580E  JSR        Anon67              ; 00005A1E           | 4EBA 020E
 +0032  005812  MOVE.L     $000C(A6),-(A7)                          | 2F2E 000C
 +0036  005816  _LoadResource                  ; A9A2               | A9A2
-+0038  005818  JSR        Anon35              ; 00004A12           | 4EBA F1F8
++0038  005818  JSR        Anon35              ; 00004A12           | 4EBA F1F8	exitONERROR
 +003C  00581C  UNLK       A6                                       | 4E5E
 +003E  00581E  MOVEA.L    (A7)+,A0                                 | 205F
 +0040  005820  ADDQ.L     #$4,A7                                   | 588F
 +0042  005822  JMP        (A0)                                     | 4ED0
-Anon60
+
+Anon60 - loadTEXT
 +0000  005824  LINK       A6,#$0000                                | 4E56 0000
 +0004  005828  CLR.B      ResLoad                                  | 4238 0A5E
 +0008  00582C  CLR.L      -(A7)                                    | 42A7
-+000A  00582E  MOVE.L     #$41545854,-(A7)    ; 'ATXT'             | 2F3C 4154 5854
++000A  00582E  MOVE.L     #$41545854,-(A7)    ; 'ATXT'             | 2F3C 4154 5854	ATXT
 +0010  005834  MOVE.L     $0008(A6),D0                             | 202E 0008
 +0014  005838  MOVE.W     $00(A4,D0.L),-(A7)                       | 3F34 0800
 +0018  00583C  _GetResource                   ; A9A0               | A9A0
@@ -7882,16 +7895,17 @@ Anon60
 +002E  005852  JSR        Anon67              ; 00005A1E           | 4EBA 01CA
 +0032  005856  MOVE.L     $000C(A6),-(A7)                          | 2F2E 000C
 +0036  00585A  _LoadResource                  ; A9A2               | A9A2
-+0038  00585C  JSR        Anon35              ; 00004A12           | 4EBA F1B4
++0038  00585C  JSR        Anon35              ; 00004A12           | 4EBA F1B4	exitONERROR
 +003C  005860  UNLK       A6                                       | 4E5E
 +003E  005862  MOVEA.L    (A7)+,A0                                 | 205F
 +0040  005864  ADDQ.L     #$4,A7                                   | 588F
 +0042  005866  JMP        (A0)                                     | 4ED0
-Anon61
+
+Anon61 - loadCODE
 +0000  005868  LINK       A6,#$0000                                | 4E56 0000
 +0004  00586C  CLR.B      ResLoad                                  | 4238 0A5E
 +0008  005870  CLR.L      -(A7)                                    | 42A7
-+000A  005872  MOVE.L     #$41434F44,-(A7)    ; 'ACOD'             | 2F3C 4143 4F44
++000A  005872  MOVE.L     #$41434F44,-(A7)    ; 'ACOD'             | 2F3C 4143 4F44	ACOD
 +0010  005878  MOVE.L     $0008(A6),D0                             | 202E 0008
 +0014  00587C  MOVE.W     $00(A4,D0.L),-(A7)                       | 3F34 0800
 +0018  005880  _GetResource                   ; A9A0               | A9A0
@@ -7903,16 +7917,17 @@ Anon61
 +002E  005896  JSR        Anon67              ; 00005A1E           | 4EBA 0186
 +0032  00589A  MOVE.L     $000C(A6),-(A7)                          | 2F2E 000C
 +0036  00589E  _LoadResource                  ; A9A2               | A9A2
-+0038  0058A0  JSR        Anon35              ; 00004A12           | 4EBA F170
++0038  0058A0  JSR        Anon35              ; 00004A12           | 4EBA F170	exitONERROR
 +003C  0058A4  UNLK       A6                                       | 4E5E
 +003E  0058A6  MOVEA.L    (A7)+,A0                                 | 205F
 +0040  0058A8  ADDQ.L     #$4,A7                                   | 588F
 +0042  0058AA  JMP        (A0)                                     | 4ED0
-Anon62
+
+Anon62 - loadCHARACTER
 +0000  0058AC  LINK       A6,#$0000                                | 4E56 0000
 +0004  0058B0  CLR.B      ResLoad                                  | 4238 0A5E
 +0008  0058B4  CLR.L      -(A7)                                    | 42A7
-+000A  0058B6  MOVE.L     #$41434852,-(A7)    ; 'ACHR'             | 2F3C 4143 4852
++000A  0058B6  MOVE.L     #$41434852,-(A7)    ; 'ACHR'             | 2F3C 4143 4852	ACHR
 +0010  0058BC  MOVE.L     $0008(A6),D0                             | 202E 0008
 +0014  0058C0  MOVE.W     $00(A4,D0.L),-(A7)                       | 3F34 0800
 +0018  0058C4  _GetResource                   ; A9A0               | A9A0
@@ -7924,16 +7939,17 @@ Anon62
 +002E  0058DA  JSR        Anon67              ; 00005A1E           | 4EBA 0142
 +0032  0058DE  MOVE.L     $000C(A6),-(A7)                          | 2F2E 000C
 +0036  0058E2  _LoadResource                  ; A9A2               | A9A2
-+0038  0058E4  JSR        Anon35              ; 00004A12           | 4EBA F12C
++0038  0058E4  JSR        Anon35              ; 00004A12           | 4EBA F12C	exitONERROR
 +003C  0058E8  UNLK       A6                                       | 4E5E
 +003E  0058EA  MOVEA.L    (A7)+,A0                                 | 205F
 +0040  0058EC  ADDQ.L     #$4,A7                                   | 588F
 +0042  0058EE  JMP        (A0)                                     | 4ED0
-Anon63
+
+Anon63 - loadOBJECT
 +0000  0058F0  LINK       A6,#$0000                                | 4E56 0000
 +0004  0058F4  CLR.B      ResLoad                                  | 4238 0A5E
 +0008  0058F8  CLR.L      -(A7)                                    | 42A7
-+000A  0058FA  MOVE.L     #$414F424A,-(A7)    ; 'AOBJ'             | 2F3C 414F 424A
++000A  0058FA  MOVE.L     #$414F424A,-(A7)    ; 'AOBJ'             | 2F3C 414F 424A	AOBJ
 +0010  005900  MOVE.L     $0008(A6),D0                             | 202E 0008
 +0014  005904  MOVE.W     $00(A4,D0.L),-(A7)                       | 3F34 0800
 +0018  005908  _GetResource                   ; A9A0               | A9A0
@@ -7945,11 +7961,16 @@ Anon63
 +002E  00591E  JSR        Anon67              ; 00005A1E           | 4EBA 00FE
 +0032  005922  MOVE.L     $000C(A6),-(A7)                          | 2F2E 000C
 +0036  005926  _LoadResource                  ; A9A2               | A9A2
-+0038  005928  JSR        Anon35              ; 00004A12           | 4EBA F0E8
++0038  005928  JSR        Anon35              ; 00004A12           | 4EBA F0E8	exitONERROR
 +003C  00592C  UNLK       A6                                       | 4E5E
 +003E  00592E  MOVEA.L    (A7)+,A0                                 | 205F
 +0040  005930  ADDQ.L     #$4,A7                                   | 588F
 +0042  005932  JMP        (A0)                                     | 4ED0
+
+-------------------------------------------------------------------
+PRINT MODAL DIALOG
+-------------------------------------------------------------------
+
 Anon64
 +0000  005934  LINK       A6,#$0000                                | 4E56 0000
 +0004  005938  MOVE.L     A2,-(A7)                                 | 2F0A
@@ -7983,6 +8004,11 @@ Anon64
 +005A  00598E  MOVEA.L    (A7)+,A0                                 | 205F
 +005C  005990  ADDQ.L     #$2,A7                                   | 548F
 +005E  005992  JMP        (A0)                                     | 4ED0
+
+-------------------------------------------------------------------
+AUDIO ROUTINES
+-------------------------------------------------------------------
+
 Anon65
 +0000  005994  MOVEA.L    ROMBase,A0                               | 2078 02AE
 +0004  005998  CMPI.B     #$FF,$0009(A0)                           | 0C28 00FF 0009
@@ -8063,6 +8089,9 @@ Anon70
 +0014  005A98  OR.B       D0,D1                                    | 8200
 +0016  005A9A  MOVE.B     D1,$00FCDD81                             | 13C1 00FC DD81
 +001C  005AA0  RTS                                                 | 4E75
+
+-------------------------------------------------------------------
+
 Anon71
 +0000  005AA2  MOVE.L     A2,-(A7)                                 | 2F0A
 +0002  005AA4  JSR        Anon81              ; 00005E56           | 4EBA 03B0
@@ -8228,7 +8257,7 @@ Anon73
 +0098  005D16  BNE        Anon73+$00BA        ; 00005D38           | 6600 0020
 +009C  005D1A  CLR.L      -(A7)                                    | 42A7
 +009E  005D1C  MOVE.L     D5,-(A7)                                 | 2F05
-+00A0  005D1E  JSR        Anon63              ; 000058F0           | 4EBA FBD0
++00A0  005D1E  JSR        Anon63              ; 000058F0           | 4EBA FBD0	loadOBJECT
 +00A4  005D22  JSR        Anon79              ; 00005E12           | 4EBA 00EE
 +00A8  005D26  JSR        Anon75              ; 00005D64           | 4EBA 003C
 +00AC  005D2A  MOVE.L     D5,-(A7)                                 | 2F05
@@ -8310,7 +8339,7 @@ Anon79
 +000C  005E1E  PEA        -$03B0(A5)                               | 486D FC50
 +0010  005E22  PEA        -$0300(A5)                               | 486D FD00
 +0014  005E26  _GetResInfo                    ; A9A8               | A9A8
-+0016  005E28  JSR        Anon35              ; 00004A12           | 4EBA EBE8
++0016  005E28  JSR        Anon35              ; 00004A12           | 4EBA EBE8	exitONERROR
 +001A  005E2C  UNLK       A6                                       | 4E5E
 +001C  005E2E  MOVEA.L    (A7)+,A0                                 | 205F
 +001E  005E30  ADDQ.L     #$4,A7                                   | 588F
@@ -8347,7 +8376,7 @@ Anon82
 +0022  005E90  MOVE.B     #$01,$000C(A6)                           | 1D7C 0001 000C
 +0028  005E96  CLR.L      -(A7)                                    | 42A7
 +002A  005E98  MOVE.L     D5,-(A7)                                 | 2F05
-+002C  005E9A  JSR        Anon63              ; 000058F0           | 4EBA FA54
++002C  005E9A  JSR        Anon63              ; 000058F0           | 4EBA FA54	loadOBJECT
 +0030  005E9E  MOVEA.L    (A7)+,A3                                 | 265F
 +0032  005EA0  MOVEA.L    A3,A0                                    | 204B
 +0034  005EA2  _HLock                         ; A029               | A029
@@ -8447,7 +8476,7 @@ Anon84
 +0008  005FE0  MOVE.L     $0008(A6),D4                             | 282E 0008
 +000C  005FE4  CLR.L      -(A7)                                    | 42A7
 +000E  005FE6  MOVE.L     D4,-(A7)                                 | 2F04
-+0010  005FE8  JSR        Anon62              ; 000058AC           | 4EBA F8C2
++0010  005FE8  JSR        Anon62              ; 000058AC           | 4EBA F8C2	loadCHARACTER
 +0014  005FEC  MOVEA.L    (A7)+,A3                                 | 265F
 +0016  005FEE  MOVEA.L    A3,A0                                    | 204B
 +0018  005FF0  _HLock                         ; A029               | A029
@@ -8499,7 +8528,7 @@ Anon85
 +0008  00608E  _SetPort                       ; A873               | A873
 +000A  006090  CLR.L      -(A7)                                    | 42A7
 +000C  006092  MOVE.L     $0026(A4),-(A7)                          | 2F2C 0026
-+0010  006096  JSR        Anon60              ; 00005824           | 4EBA F78C
++0010  006096  JSR        Anon60              ; 00005824           | 4EBA F78C	loadTEXT
 +0014  00609A  MOVEA.L    (A7)+,A3                                 | 265F
 +0016  00609C  MOVEA.L    A3,A0                                    | 204B
 +0018  00609E  _HLock                         ; A029               | A029
@@ -8617,7 +8646,7 @@ Anon87
 +0098  00622C  JSR        Anon56              ; 00005646           | 4EBA F418
 +009C  006230  CLR.L      -(A7)                                    | 42A7
 +009E  006232  MOVE.L     D4,-(A7)                                 | 2F04
-+00A0  006234  JSR        Anon62              ; 000058AC           | 4EBA F676
++00A0  006234  JSR        Anon62              ; 000058AC           | 4EBA F676	loadCHARACTER
 +00A4  006238  MOVEA.L    (A7)+,A3                                 | 265F
 +00A6  00623A  MOVEA.L    (A3),A0                                  | 2053
 +00A8  00623C  MOVE.W     (A0),D0                                  | 3010
@@ -8749,7 +8778,7 @@ Anon90
 +0008  0063F2  MOVEA.L    -$038C(A5),A2                            | 246D FC74
 +000C  0063F6  CLR.L      -(A7)                                    | 42A7
 +000E  0063F8  MOVE.L     $0026(A4),-(A7)                          | 2F2C 0026
-+0012  0063FC  JSR        Anon59              ; 000057E0           | 4EBA F3E2
++0012  0063FC  JSR        Anon59              ; 000057E0           | 4EBA F3E2	loadSCENE
 +0016  006400  MOVEA.L    (A7)+,A3                                 | 265F
 +0018  006402  MOVEA.L    (A3),A0                                  | 2053
 +001A  006404  MOVE.W     (A0),D0                                  | 3010
@@ -8801,7 +8830,7 @@ Anon90
 +00BE  0064A8  MOVEA.L    -$0378(A5),A3                            | 266D FC88
 +00C2  0064AC  CLR.L      -(A7)                                    | 42A7
 +00C4  0064AE  MOVE.L     $0026(A4),-(A7)                          | 2F2C 0026
-+00C8  0064B2  JSR        Anon60              ; 00005824           | 4EBA F370
++00C8  0064B2  JSR        Anon60              ; 00005824           | 4EBA F370	loadTEXT
 +00CC  0064B6  MOVEA.L    (A7)+,A0                                 | 205F
 +00CE  0064B8  MOVEA.L    (A0),A0                                  | 2050
 +00D0  0064BA  MOVE.L     $0004(A0),-$0404(A5)                     | 2B68 0004 FBFC
@@ -8921,6 +8950,7 @@ Anon91
 +0040  006654  MOVEM.L    (A7)+,D4-D7                              | 4CDF 00F0
 +0044  006658  UNLK       A6                                       | 4E5E
 +0046  00665A  RTS                                                 | 4E75
+
 Anon92
 +0000  00665C  LINK       A6,#$0000                                | 4E56 0000
 +0004  006660  CLR.W      -(A7)                                    | 4267
@@ -8934,6 +8964,11 @@ Anon92
 +001A  006676  MOVE.W     $00(A4,D0.L),$0008(A6)                   | 3D74 0800 0008
 +0020  00667C  UNLK       A6                                       | 4E5E
 +0022  00667E  RTS                                                 | 4E75
+
+-------------------------------------------------------------------
+GET A RANDOM NUMBER
+-------------------------------------------------------------------
+
 Anon93
 +0000  006680  LINK       A6,#$0000                                | 4E56 0000
 +0004  006684  MOVE.L     Ticks,D0                                 | 2038 016A
@@ -8956,6 +8991,7 @@ Anon93
 +0038  0066B8  MOVEA.L    (A7)+,A0                                 | 205F
 +003A  0066BA  ADDQ.L     #$2,A7                                   | 548F
 +003C  0066BC  JMP        (A0)                                     | 4ED0
+
 Anon94
 +0000  0066BE  MOVEA.L    (A7)+,A0                                 | 205F
 +0002  0066C0  CLR.L      D0                                       | 4280
@@ -9013,7 +9049,7 @@ Anon97
 +0042  006762  CMP.W      $02(A4,D5.L),D0                          | B074 5802
 +0046  006766  BNE        Anon97+$0070        ; 00006790           | 6600 0028
 +004A  00676A  CLR.L      -(A7)                                    | 42A7
-+004C  00676C  MOVE.L     #$414F424A,-(A7)    ; 'AOBJ'             | 2F3C 414F 424A
++004C  00676C  MOVE.L     #$414F424A,-(A7)    ; 'AOBJ'             | 2F3C 414F 424A	AOBJ
 +0052  006772  MOVE.W     $00(A4,D5.L),-(A7)                       | 3F34 5800
 +0056  006776  _GetResource                   ; A9A0               | A9A0
 +0058  006778  JSR        Anon79              ; 00005E12           | 4EBA F698
@@ -9169,7 +9205,7 @@ Anon104
 +0000  006950  LINK       A6,#$0000                                | 4E56 0000
 +0004  006954  CLR.L      -(A7)                                    | 42A7
 +0006  006956  MOVE.L     $000A(A6),-(A7)                          | 2F2E 000A
-+000A  00695A  JSR        Anon59              ; 000057E0           | 4EBA EE84
++000A  00695A  JSR        Anon59              ; 000057E0           | 4EBA EE84	loadSCENE
 +000E  00695E  MOVEA.L    (A7)+,A0                                 | 205F
 +0010  006960  MOVEA.L    (A0),A0                                  | 2050
 +0012  006962  MOVE.W     (A0),D0                                  | 3010
@@ -9196,7 +9232,7 @@ Anon105
 +0000  006998  LINK       A6,#$0000                                | 4E56 0000
 +0004  00699C  CLR.L      -(A7)                                    | 42A7
 +0006  00699E  MOVE.L     $000A(A6),-(A7)                          | 2F2E 000A
-+000A  0069A2  JSR        Anon62              ; 000058AC           | 4EBA EF08
++000A  0069A2  JSR        Anon62              ; 000058AC           | 4EBA EF08	loadCHARACTER
 +000E  0069A6  MOVEA.L    (A7)+,A0                                 | 205F
 +0010  0069A8  MOVEA.L    (A0),A0                                  | 2050
 +0012  0069AA  MOVE.W     (A0),D0                                  | 3010
@@ -9223,7 +9259,7 @@ Anon106
 +0000  0069E0  LINK       A6,#$0000                                | 4E56 0000
 +0004  0069E4  CLR.L      -(A7)                                    | 42A7
 +0006  0069E6  MOVE.L     $000A(A6),-(A7)                          | 2F2E 000A
-+000A  0069EA  JSR        Anon63              ; 000058F0           | 4EBA EF04
++000A  0069EA  JSR        Anon63              ; 000058F0           | 4EBA EF04	loadOBJECT
 +000E  0069EE  MOVEA.L    (A7)+,A0                                 | 205F
 +0010  0069F0  MOVEA.L    (A0),A0                                  | 2050
 +0012  0069F2  MOVE.W     (A0),D0                                  | 3010
@@ -9253,7 +9289,7 @@ Anon107
 +000C  006A34  CLR.W      -(A7)                                    | 4267
 +000E  006A36  _GetResource                   ; A9A0               | A9A0
 +0010  006A38  MOVEA.L    (A7)+,A0                                 | 205F
-+0012  006A3A  JSR        Anon35              ; 00004A12           | 4EBA DFD6
++0012  006A3A  JSR        Anon35              ; 00004A12           | 4EBA DFD6	exitONERROR
 +0016  006A3E  MOVEA.L    (A0),A0                                  | 2050
 +0018  006A40  LEA        -$0200(A5),A1                            | 43ED FE00
 +001C  006A44  MOVE.L     #$0000000E,D0                            | 203C 0000 000E
@@ -9328,7 +9364,7 @@ Anon112
 +0004  006B16  MOVE.L     A2,-(A7)                                 | 2F0A
 +0006  006B18  CLR.L      -(A7)                                    | 42A7
 +0008  006B1A  MOVE.L     $0008(A6),-(A7)                          | 2F2E 0008
-+000C  006B1E  JSR        Anon63              ; 000058F0           | 4EBA EDD0
++000C  006B1E  JSR        Anon63              ; 000058F0           | 4EBA EDD0	loadOBJECT
 +0010  006B22  MOVEA.L    (A7)+,A2                                 | 245F
 +0012  006B24  MOVEA.L    (A2),A0                                  | 2052
 +0014  006B26  MOVE.W     (A0),D0                                  | 3010
@@ -9357,7 +9393,7 @@ Anon113
 +0004  006B6E  MOVE.L     A2,-(A7)                                 | 2F0A
 +0006  006B70  CLR.L      -(A7)                                    | 42A7
 +0008  006B72  MOVE.L     $000A(A6),-(A7)                          | 2F2E 000A
-+000C  006B76  JSR        Anon62              ; 000058AC           | 4EBA ED34
++000C  006B76  JSR        Anon62              ; 000058AC           | 4EBA ED34	loadCHARACTER
 +0010  006B7A  MOVEA.L    (A7)+,A2                                 | 245F
 +0012  006B7C  MOVEA.L    (A2),A0                                  | 2052
 +0014  006B7E  MOVE.W     (A0),D0                                  | 3010
@@ -9382,7 +9418,7 @@ Anon114
 +0000  006BB8  LINK       A6,#$0000                                | 4E56 0000
 +0004  006BBC  CLR.L      -(A7)                                    | 42A7
 +0006  006BBE  MOVE.L     $0008(A6),-(A7)                          | 2F2E 0008
-+000A  006BC2  JSR        Anon63              ; 000058F0           | 4EBA ED2C
++000A  006BC2  JSR        Anon63              ; 000058F0           | 4EBA ED2C	loadOBJECT
 +000E  006BC6  JSR        Anon79              ; 00005E12           | 4EBA F24A
 +0012  006BCA  PEA        -$0300(A5)                               | 486D FD00
 +0016  006BCE  JSR        Anon111             ; 00006AAC           | 4EBA FEDC
@@ -9394,7 +9430,7 @@ Anon115
 +0000  006BDA  LINK       A6,#$0000                                | 4E56 0000
 +0004  006BDE  CLR.L      -(A7)                                    | 42A7
 +0006  006BE0  MOVE.L     $0008(A6),-(A7)                          | 2F2E 0008
-+000A  006BE4  JSR        Anon63              ; 000058F0           | 4EBA ED0A
++000A  006BE4  JSR        Anon63              ; 000058F0           | 4EBA ED0A	loadOBJECT
 +000E  006BE8  JSR        Anon79              ; 00005E12           | 4EBA F228
 +0012  006BEC  PEA        -$0300(A5)                               | 486D FD00
 +0016  006BF0  JSR        Anon111             ; 00006AAC           | 4EBA FEBA
@@ -9406,7 +9442,7 @@ Anon116
 +0000  006BFC  LINK       A6,#$0000                                | 4E56 0000
 +0004  006C00  CLR.L      -(A7)                                    | 42A7
 +0006  006C02  MOVE.L     $0008(A6),-(A7)                          | 2F2E 0008
-+000A  006C06  JSR        Anon62              ; 000058AC           | 4EBA ECA4
++000A  006C06  JSR        Anon62              ; 000058AC           | 4EBA ECA4	loadCHARACTER
 +000E  006C0A  MOVEA.L    (A7)+,A0                                 | 205F
 +0010  006C0C  MOVEA.L    (A0),A0                                  | 2050
 +0012  006C0E  MOVE.W     (A0),D0                                  | 3010
@@ -9428,7 +9464,7 @@ Anon117
 +0000  006C40  LINK       A6,#$0000                                | 4E56 0000
 +0004  006C44  CLR.L      -(A7)                                    | 42A7
 +0006  006C46  MOVE.L     $0008(A6),-(A7)                          | 2F2E 0008
-+000A  006C4A  JSR        Anon62              ; 000058AC           | 4EBA EC60
++000A  006C4A  JSR        Anon62              ; 000058AC           | 4EBA EC60	loadCHARACTER
 +000E  006C4E  MOVEA.L    (A7)+,A0                                 | 205F
 +0010  006C50  MOVEA.L    (A0),A0                                  | 2050
 +0012  006C52  MOVE.W     (A0),D0                                  | 3010

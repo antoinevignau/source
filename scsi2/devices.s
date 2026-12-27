@@ -190,7 +190,7 @@ doMOUNT_HOP	PushWord	#mountImage
 
 *---
 
-myBRUTAL       str       'BrutalDeluxe~MountIt~'
+myBRUTAL	str	'BrutalDeluxe~MountIt~'
 pGENESYS	strl	'/Projects/MountIt/Genesys.2mg'
 
 dataInMount	dw	2	; +0: word pCount
@@ -199,7 +199,7 @@ dataInMount	dw	2	; +0: word pCount
 
 dataInUnmount	dw	2	; +0: word pCount
 	adrl	pGENESYS	; +2: long pointer to pathname
-	dw	noUpdate	; +6: word read/write mode defined by file access
+	dw	noChange	; +6: word read/write mode defined by file access
 
 *----------------------------
 * POLL DEVICES

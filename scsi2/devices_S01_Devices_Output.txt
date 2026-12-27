@@ -312,7 +312,7 @@
   523 |  1 devices.s    199 | Empty       | 00 |         |    0 | 00/01ED               |                                          
   524 |  1 devices.s    200 | Data        | 00 |         |    2 | 00/01ED : 02 00       | dataInUnmount   dw        2              ; +0: word pCount
   525 |  1 devices.s    201 | Data        | 00 |  3      |    4 | 00/01EF : C6 01 00 00 |                 adrl      pGENESYS       ; +2: long pointer to pathname
-  526 |  1 devices.s    202 | Data        | 00 |         |    2 | 00/01F3 : 01 00       |                 dw        {$0001}        ; +6: word read/write mode defined by file access
+  526 |  1 devices.s    202 | Data        | 00 |         |    2 | 00/01F3 : 00 00       |                 dw        {$0000}        ; +6: word read/write mode defined by file access
   527 |  1 devices.s    203 | Empty       | 00 |         |    0 | 00/01F5               |                                          
   528 |  1 devices.s    204 | Comment     | 00 |         |    0 | 00/01F5               | *----------------------------
   529 |  1 devices.s    205 | Comment     | 00 |         |    0 | 00/01F5               | * POLL DEVICES

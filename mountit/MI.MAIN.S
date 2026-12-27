@@ -359,7 +359,7 @@ um_next	inx		; next image
 *--------------------------------------
 
 removeME	phy		; remove 
-
+	
 	lda	thePARM	; shall we update before removing?
 	cmp	#noUpdate
 	beq	removeME_1	; no, skip update

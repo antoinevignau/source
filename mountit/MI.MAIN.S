@@ -220,6 +220,8 @@ doOPEN_ALT	stal	proOPEN+6
 doOPEN2	brl	myREQUESTok
 
 *--------------------------------------
+* MOUNT DISK IMAGE ($BD01) CALL
+*--------------------------------------
 
 doMOUNT	lda	[$0a]	; check parm count
 	beq	doMOUNT_ERR	; none, exit
@@ -235,18 +237,21 @@ doMOUNT	lda	[$0a]	; check parm count
 doMOUNT1	ldy	#2
 	lda	[$0a],y	; v1.7
 	tax
-	ldy	#2
+	iny
+	iny
 	lda	[$0a],y
 	bra	doOPEN_ALT
 
 doMOUNT_ERR	brl	myREQUESTko
 
 *--------------------------------------
+* UNMOUNT DISK IMAGE ($BD02) CALL
+*--------------------------------------
 
 doUNMOUNT	lda	[$0a]	; check parm count
-	beq	doUNMOUNT_ERR	; none, exit
+	beq	doMOUNT_ERR	; none, exit
 	cmp	#2+1
-	bcs	doUNMOUNT_ERR	; more than 2
+	bcs	doMOUNT_ERR	; more than 2
 	cmp	#2
 	bcc	doUNMOUNT1
 
@@ -257,10 +262,107 @@ doUNMOUNT	lda	[$0a]	; check parm count
 doUNMOUNT1	ldy	#2
 	lda	[$0a],y	; v1.7
 	tax
-	ldy	#2
+	iny
+	iny
 	lda	[$0a],y
+	tay
 
-doUNMOUNT_ERR	brl	myREQUESTko
+*--- Set the environment and save pathname pointer
+
+	phb		; set the environment
+	phk
+	plb
+
+	phd
+	lda	myDP
+	tcd
+
+	sty	Arrivee+2	; set pathname pointer
+	stx	Arrivee
+
+	jsr	unmountME
+
+	plp		; v1.4
+	pld		; restore and exit
+	plb
+
+	bcc	doUNMOUNT2	; v1.4
+	brl	myREQUESTko
+doUNMOUNT2	brl	myREQUESTok
+
+*--------------------------------------
+
+unmountME	lda	[Arrivee]	; v1.7 - check pathname length
+	bne	um_1	; it is not zero
+um_err	sec		; it is zero, exit
+	rts
+um_1	cmp	#sizePATH+1	; is it more than 512, our limit?
+	bcs	um_err	; yes, exit
+
+	ldx	#0	; get pathname pointer
+um_loop	txa		; of each DIB
+	asl
+	tay
+	lda	thePATH,y
+	sta	Third
+
+	lda	(Third)	; compare lengths
+	cmp	[Arrivee]
+	bne	um_next	; different
+	tay		; same
+
+]lp	lda	(Third),y	; now, compare strings
+	cmp	[Arrivee],y
+	bne	um_next	; different, next one
+	dey
+	bpl	]lp
+
+	txa		; Y = X * 2
+	asl		; we point to the DIB
+	tay
+	lda	theDIB,y
+	tay
+
+	lda	|ihaFILE,y	; if free, continue
+	ora	|ihaFILE+2,y
+	bne	removeME	; got it, remove it
+
+um_next	inx		; next image
+	cpx	#maxIMAGES
+	bcc	um_loop	; not mounted
+	sec
+	rts
+
+*--------------------------------------
+
+removeME	phy		; remove 
+
+	lda	thePARM	; shall we update before removing?
+	cmp	#noUpdate
+	beq	removeME_1	; no, skip update
+
+	lda	|dchar,y	; read-only device?
+	and	#$0040	; %0000_0000_0100_0000
+	beq	removeME_1	; read-only, skip
+
+	lda	|ifgDISK,y
+	and	#diskModifyBit	; %0000_0001_0000_0000
+	beq	removeME_1	; no write performed, skip
+
+	jsr	updateFILE
+
+removeME_1	ply		; dispose memory...
+	phy
+	lda	|ihaFILE+2,y
+	pha
+	lda	|ihaFILE,y
+	pha
+	_DisposeHandle
+
+	plx		; and set DIB free
+	stz	|ihaFILE+2,x
+	stz	|ihaFILE,x
+	rts
 
 *--------------------------------------
 
@@ -290,91 +392,87 @@ doUPDATE1	plb
 
 *--------------------------------------
 
-updateIT       =         *                     ; Update all RW disk images in RAM
-
-               phd                             ; save and set the DP
-               lda       myDP
-               tcd
-                                               ; do it backwards
+updateIT	phd		; Update all RW disk images in RAM
+	lda	myDP	; save and set the DP
+	tcd
+			; do it backwards
 ; a virtual image of a virtual image
 ; will therefore be saved ;-)
 
-               lda       #maxIMAGES-1          ; main loop
-               sta       theINDEX
-]lp            lda       theINDEX
-               asl
-               tax
-               ldy       theDIB,x              ; get one DIB @
+	lda	#maxIMAGES-1	; main loop
+	sta	theINDEX
+]lp	lda	theINDEX
+	asl
+	tax
+	ldy	theDIB,x	; get one DIB @
 
-               lda       |dchar,y              ; read-only device?
-               and       #$0040                ; %0000_0000_0100_0000
-               beq       updateIT9             ; read-only, skip
+	lda	|dchar,y	; read-only device?
+	and	#$0040	; %0000_0000_0100_0000
+	beq	updateIT9	; read-only, skip
 
-               lda       |ifgDISK,y
-               and       #diskModifyBit        ; %0000_0001_0000_0000
-               beq       updateIT9             ; no write performed, skip
+	lda	|ifgDISK,y
+	and	#diskModifyBit	; %0000_0001_0000_0000
+	beq	updateIT9	; no write performed, skip
 
-               jsr       updateFILE
+	jsr	updateFILE
 
-               lda       |ifgDISK,y            ; image updated
-               and       #$FFFF-diskModifyBit  ; %0000_0001_0000_0000
-               sta       |ifgDISK,y
+	lda	|ifgDISK,y	; image updated
+	and	#$FFFF-diskModifyBit	; %0000_0001_0000_0000
+	sta	|ifgDISK,y
 
-updateIT9      dec       theINDEX
-               lda       theINDEX
-               bpl       ]lp
+updateIT9	dec	theINDEX
+	lda	theINDEX
+	bpl	]lp
 
-               pld
-               rts
+	pld
+	rts
 
 *-----------
 
-updateFILE     =         *                     ; write a modified image back to disk
+updateFILE	phy		; write a modified image back to disk
 
-               phy
+	lda	|iptrFILE,y	; set the dataBuffer
+	sta	proREAD+4
+	lda	|iptrFILE+2,y
+	sta	proREAD+6
+	    	
+	lda	|iptrGSOS,y	; set the pathname @
+	sta	proOPEN+4
+	lda	|iptrGSOS+2,y
+	sta	proOPEN+6
+	    	
+	lda	#$0002	; request write permission
+	sta	proOPEN+8
+	    	
+	jsl	proDOS	; open
+	dw	$2010
+	adrl	proOPEN
+	bcs	uf9
+	    	
+	lda	proOPEN+2
+	sta	proREAD+2
+	sta	proCLOSE+2
+	    	
+	lda	proEOF
+	sta	proREAD+8
+	lda	proEOF+2
+	sta	proREAD+10
+	    	
+	stz	proREAD+12
+	stz	proREAD+14
+	    	
+	jsl	proDOS
+	dw	$2013	; WARNING, it is the WRITE call param
+	adrl	proREAD	; re-use of the same parameters
+	    	
+	jsl	proDOS
+	dw	$2014
+	adrl	proCLOSE
+	    	
+uf9	stz	proOPEN+8	; re-set RW permission
 
-               lda       |iptrFILE,y           ; set the dataBuffer
-               sta       proREAD+4
-               lda       |iptrFILE+2,y
-               sta       proREAD+6
-
-               lda       |iptrGSOS,y           ; set the pathname @
-               sta       proOPEN+4
-               lda       |iptrGSOS+2,y
-               sta       proOPEN+6
-
-               lda       #$0002                ; request write permission
-               sta       proOPEN+8
-
-               jsl       proDOS                ; open
-               dw        $2010
-               adrl      proOPEN
-               bcs       uf9
-
-               lda       proOPEN+2
-               sta       proREAD+2
-               sta       proCLOSE+2
-
-               lda       proEOF
-               sta       proREAD+8
-               lda       proEOF+2
-               sta       proREAD+10
-
-               stz       proREAD+12
-               stz       proREAD+14
-
-               jsl       proDOS
-               dw        $2013                 ; WARNING, it is the WRITE call param
-               adrl      proREAD               ; re-use of the same parameters
-
-               jsl       proDOS
-               dw        $2014
-               adrl      proCLOSE
-
-uf9            stz       proOPEN+8             ; re-set RW permission
-
-               ply                             ; restore Y
-               rts
+	ply		; restore Y
+	rts
 
 *--------------------------------------
 
@@ -393,45 +491,45 @@ haFILE1	lda	proOPEN+4	; check the file is not
 	cmp	#sizePATH+1
 	bcs	haFILE0	; more than 512, exit
 
-               ldx       #0
-haFILE2        txa
-               asl
-               tay
-               lda       thePATH,y
-               sta       Third                 ; get path ptr
+	ldx	#0
+haFILE2	txa
+	asl
+	tay
+	lda	thePATH,y
+	sta	Third	; get path ptr
 
-               lda       (Third)
-               cmp       [Arrivee]
-               bne       haFILEko
-               tay
+	lda	(Third)
+	cmp	[Arrivee]
+	bne	haFILEko
+	tay
 
 * same path length, check string
 
-]lp            lda       (Third),y             ; compare strings
-               cmp       [Arrivee],y
-               bne       haFILEko              ; different, next one
-               dey
-               bpl       ]lp
+]lp	lda	(Third),y	; compare strings
+	cmp	[Arrivee],y
+	bne	haFILEko	; different, next one
+	dey
+	bpl	]lp
 
 * same path, check that the one pointed by X is active
 * if same path and not active, use it...
 
-               txa
-               asl
-               tay
-               lda       theDIB,y
-               tay
+	txa
+	asl
+	tay
+	lda	theDIB,y
+	tay
 
-               lda       |ihaFILE,y            ; if free, can be used
-               ora       |ihaFILE+2,y
-               beq       haFILEko
+	lda	|ihaFILE,y	; if free, can be used
+	ora	|ihaFILE+2,y
+	beq	haFILEko
 
-               sec                             ; already mounted
-               rts                             ; and active disk, return
+	sec		; already mounted
+	rts		; and active disk, return
 
-haFILEko       inx                             ; next image
-               cpx       #maxIMAGES
-               bcc       haFILE2               ; not mounted
+haFILEko	inx		; next image
+	cpx	#maxIMAGES
+	bcc	haFILE2	; not mounted
 
 *-----------
 

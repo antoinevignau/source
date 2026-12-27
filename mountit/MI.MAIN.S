@@ -1,91 +1,107 @@
 *--------------------------------------
 *
-* Mount Disk Images 1.6
+* Mount Disk Images 1.7
 *
-* (c) Brutal Deluxe, 2011-2024
+* (c) Brutal Deluxe, 2011-2026
 *
 
-               lst       off
-               rel
-               typ       PIF
-               dsk       MountIt.l
-
-               mx        %00
+	lst	off
+	rel
+	mx	%00
 
 *--------------------------------------
 * v1.6 - AV 202411
 *   Really support .PO/.2mg of any size (in RAM)
+*
+* v1.7 - AV 202612
+*   Mount/Unmount images through the IPC (HT Chris Vavruska)
+*    $BD01: mountImage
+*      dataIn +0 word parameter count (not used)
+*             +2 long pointer to class-one pathname
+*      dataOut buffer is not used
+*      result is either OK ($0000) or not OK ($8000)
+*
+*    $BD02: unmountImage (not coded yet)
+*      dataIn +0 word parameter count (not used)
+*             +2 long pointer to class-one pathname
+*      dataOut buffer is not used
+*      result is either OK ($0000) or not OK ($8000)       
+*
 
-               use       MI.Equates
-
-               use       4/Locator.Macs
-               use       4/Mem.Macs
-               use       4/Misc.Macs
-               use       4/Qd.Macs
-               use       4/QdAux.Macs
-               use       4/Util.Macs
+	use	MI.Equates
+	
+	use	4/Locator.Macs
+	use	4/Mem.Macs
+	use	4/Misc.Macs
+	use	4/Qd.Macs
+	use	4/QdAux.Macs
+	use	4/Util.Macs
 
 *--------------------------------------
 
-               phb
-               phk
-               plb
-
-               pha
-               _MMStartUp
-               pla
-               sta       myID
-
-               PushLong  #myBRUTAL
-               PushWord  myID
-               PushLong  #myREQUEST
-               _AcceptRequests
-
-               PushLong  #theTITLE
-               PushLong  #theICON
-               _ShowBootInfo
-
-               plb
-               rtl
+	phb
+	phk
+	plb
+	
+	pha
+	_MMStartUp
+	pla
+	sta	myID
+	
+	PushLong	#myBRUTAL
+	PushWord	myID
+	PushLong	#myREQUEST
+	_AcceptRequests
+	
+	PushLong	#theTITLE
+	PushLong	#theICON
+	_ShowBootInfo
+	
+	plb
+	rtl
 
 *-------------------------------------- My Request
 
-myREQUEST      phd
-               tsc
-               tcd
+myREQUEST	phd
+	tsc
+	tcd
 
-               stz       $10                   ; v1.4
+	stz	$10	; v1.4
 
-               lda       $0e
-               cmp       #$0100                ; finderSaysHello
-               bne       myREQUEST1
-               brl       doHELLO
-myREQUEST1     cmp       #$0101                ; finderSaysGoodbye
-               bne       myREQUEST5
-               brl       doBYE
-myREQUEST5     cmp       #$0104                ; finderSaysBeforeOpen
-               bne       myREQUEST2
-               brl       doOPEN
-myREQUEST2     cmp       #$0108                ; finderSaysExtrasChosen
-               bne       myREQUESTko
-               brl       doEXTRAS
+	lda	$0e
+	cmp	#$0100	; finderSaysHello
+	bne	myREQUEST1
+	brl	doHELLO
+myREQUEST1	cmp	#$0101	; finderSaysGoodbye
+	bne	myREQUEST5
+	brl	doBYE
+myREQUEST5	cmp	#$0104	; finderSaysBeforeOpen
+	bne	myREQUEST2
+	brl	doOPEN
+myREQUEST2	cmp	#$0108	; finderSaysExtrasChosen
+	bne	myREQUEST3
+	brl	doEXTRAS
+myREQUEST3	cmp	#mountImage	; $bd01 / mountImage
+	bne	myREQUEST4
+	brl	doMOUNT
+myREQUEST4	cmp	#unmountImage	; $bd02 / unmountImage
+	bne	myREQUESTko
+	brl	doUNMOUNT
 
-myREQUESTok    =         *
-               lda       #$8000
-               sta       $10
+myREQUESTok	lda	#$8000
+	sta	$10
 
-myREQUESTko    =         *
-               pld
-               lda       $02,s
-               sta       $0c,s
-               lda       $01,s
-               sta       $0b,s
-               ply
-               ply
-               ply
-               ply
-               ply
-               rtl
+myREQUESTko	pld
+	lda	$02,s
+	sta	$0c,s
+	lda	$01,s
+	sta	$0b,s
+	ply
+	ply
+	ply
+	ply
+	ply
+	rtl
 
 *--------------------------------------
 
@@ -148,74 +164,80 @@ doBYE          phb
 
 *--------------------------------------
 
-doOPEN         ldy       #$0a
-               lda       [$0a],y
-               beq       doOPEN1               ; UNK file
-               cmp       #$04                  ; TXT file
-               beq       doOPEN1
-               cmp       #$06                  ; BIN file
-               beq       doOPEN1
-               cmp       #$e0                  ; DSK
-               beq       doOPEN1
+doOPEN	ldy	#10
+	lda	[$0a],y
+	beq	doOPEN1	; UNK file
+	cmp	#$04	; TXT file
+	beq	doOPEN1
+	cmp	#$06	; BIN file
+	beq	doOPEN1
+	cmp	#$e0	; DSK
+	beq	doOPEN1
 
-               brl       myREQUESTko
+	brl	myREQUESTko
 
-doOPEN1        ldy       #2                    ; Get pathPtr
-               lda       [$0a],y
-               stal      proOPEN+4
-               iny
-               iny
-               lda       [$0a],y
-               stal      proOPEN+6
+doMOUNT			; v1.7
+doOPEN1	ldy	#2	; Get pathPtr
+	lda	[$0a],y
+	stal	proOPEN+4
+	iny
+	iny
+	lda	[$0a],y
+	stal	proOPEN+6
 
-               phb                             ; We are in our PIF
-               phk
-               plb
+	phb                             ; We are in our PIF
+	phk
+	plb
 
-               phd                             ; save and set the DP
-               lda       myDP
-               tcd
+	phd                             ; save and set the DP
+	lda	myDP
+	tcd
 
-               jsr       handleFILE
-               php                             ; v1.4
+	jsr	handleFILE
+	php		; v1.4
 
-               jsl       proDOS
-               dw        $202c
-               adrl      proDINFO
+	jsl	proDOS
+	dw	$202c
+	adrl	proDINFO
 
-               plp                             ; v1.4
-               pld                             ; restore and exit
-               plb
+	plp		; v1.4
+	pld		; restore and exit
+	plb
 
-               bcc       doOPEN2               ; v1.4
-               brl       myREQUESTko
-doOPEN2        brl       myREQUESTok
-
-*--------------------------------------
-
-doEXTRAS       lda       $0a                   ; Is it our menu item?
-               cmpl      menuUPDATEID
-               beq       doUPDATE
-
-               brl       myREQUESTko
+	bcc	doOPEN2	; v1.4
+	brl	myREQUESTko
+doOPEN2	brl	myREQUESTok
 
 *--------------------------------------
 
-doUPDATE       phb
-               phk
-               plb
+doUNMOUNT
+	brl	myREQUESTko
 
-               jsr       findBUSYDIB           ; do we have an image
-               bcs       doUPDATE1             ; mounted, NO...
+*--------------------------------------
 
-               _WaitCursor
+doEXTRAS	lda	$0a	; Is it our menu item?
+	cmpl	menuUPDATEID
+	beq	doUPDATE
 
-               jsr       updateIT
+	brl	myREQUESTko
 
-               _InitCursor
+*--------------------------------------
 
-doUPDATE1      plb
-               brl       myREQUESTok
+doUPDATE	phb
+	phk
+	plb
+
+	jsr	findBUSYDIB	; do we have an image
+	bcs	doUPDATE1	; mounted, NO...
+
+	_WaitCursor
+
+	jsr	updateIT
+
+	_InitCursor
+
+doUPDATE1	plb
+	brl	myREQUESTok
 
 *--------------------------------------
 
@@ -882,7 +904,7 @@ myBRUTAL       str       'BrutalDeluxe~MountIt~'
 
 *---
 
-theTITLE       ASC       'MountIt               v01.50  by Brutal Deluxe'00
+theTITLE       ASC       'MountIt               v1.7    by Brutal Deluxe'00
 
 theICON        DW        $8000                 ; Icon type
                DW        $00F0                 ; Icon size

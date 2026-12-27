@@ -21,6 +21,9 @@ diskSwitchedBit  =     $0001
 diskInDriveBit   =     $0010
 diskModifyBit    =     $0100
 
+mountImage	=	$bd01
+unmountImage	=	$bd02
+
 maxIMAGES        =     16            ; no more than N images
 
 cDSK             =     0             ; 140KB PO or DSK

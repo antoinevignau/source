@@ -14,16 +14,22 @@
 *   Really support .PO/.2mg of any size (in RAM)
 *
 * v1.7 - AV 202612
+*   Check pathname length (512 max)
+*
 *   Mount/Unmount images through the IPC (HT Chris Vavruska)
 *   Talk to BrutalDeluxe~MountIt~ and say
 *
 *     mountImage ($BD01)
-*       dataIn +0 long pointer to class-one pathname
+*       dataIn +0 word parameter count (1 or 2)
+*              +2 long pointer to class-one pathname
+*              +6 word open mode (0: as-is, 1: read-only, 2: read-write)
 *       dataOut buffer is not used
 *       result is either OK ($0000) or not OK ($8000)
 *
 *     unmountImage ($BD02) not coded yet
-*       dataIn +0 long pointer to class-one pathname
+*       dataIn +0 word parameter count (1 or 2)
+*              +2 long pointer to class-one pathname
+*              +6 word update mode (0: update, 1: don't update)
 *       dataOut buffer is not used
 *       result is either OK ($0000) or not OK ($8000)       
 *
@@ -68,6 +74,9 @@ myREQUEST	phd
 
 	stz	$10	; v1.4
 
+	lda	#0
+	stal	thePARM	; v1.7
+	
 	lda	$0e
 	cmp	#$0100	; finderSaysHello
 	bne	myREQUEST1
@@ -212,16 +221,46 @@ doOPEN2	brl	myREQUESTok
 
 *--------------------------------------
 
-doMOUNT	lda	[$0a]	; v1.7
+doMOUNT	lda	[$0a]	; check parm count
+	beq	doMOUNT_ERR	; none, exit
+	cmp	#2+1
+	bcs	doMOUNT_ERR	; more than 2
+	cmp	#2
+	bcc	doMOUNT1
+
+	ldy	#6
+	lda	[$0a],y
+	stal	thePARM	; 0: as-is, 1: force read, 2: force write
+
+doMOUNT1	ldy	#2
+	lda	[$0a],y	; v1.7
 	tax
 	ldy	#2
 	lda	[$0a],y
 	bra	doOPEN_ALT
 
+doMOUNT_ERR	brl	myREQUESTko
+
 *--------------------------------------
 
-doUNMOUNT
-	brl	myREQUESTko
+doUNMOUNT	lda	[$0a]	; check parm count
+	beq	doUNMOUNT_ERR	; none, exit
+	cmp	#2+1
+	bcs	doUNMOUNT_ERR	; more than 2
+	cmp	#2
+	bcc	doUNMOUNT1
+
+	ldy	#6
+	lda	[$0a],y
+	stal	thePARM	; 0: update, 1: don't update
+
+doUNMOUNT1	ldy	#2
+	lda	[$0a],y	; v1.7
+	tax
+	ldy	#2
+	lda	[$0a],y
+
+doUNMOUNT_ERR	brl	myREQUESTko
 
 *--------------------------------------
 
@@ -339,14 +378,20 @@ uf9            stz       proOPEN+8             ; re-set RW permission
 
 *--------------------------------------
 
-handleFILE     jsr       findFREEDIB           ; Can we add an image?
-               bcc       haFILE1               ; yes
-               rts
+handleFILE	jsr	findFREEDIB	; Can we add an image?
+	bcc	haFILE1	; yes
+haFILE0	sec		; exit with error
+	rts
 
-haFILE1        lda       proOPEN+4             ; check the file is not
-               sta       Arrivee               ; already mounted
-               lda       proOPEN+6
-               sta       Arrivee+2
+haFILE1	lda	proOPEN+4	; check the file is not
+	sta	Arrivee	; already mounted
+	lda	proOPEN+6
+	sta	Arrivee+2
+
+	lda	[Arrivee]	; v1.7 - check pathname length
+	beq	haFILE0	; empty, exit
+	cmp	#sizePATH+1
+	bcs	haFILE0	; more than 512, exit
 
                ldx       #0
 haFILE2        txa
@@ -390,35 +435,35 @@ haFILEko       inx                             ; next image
 
 *-----------
 
-haFILEok       jsl       proDOS                ; go on with the show
-               dw        $2010
-               adrl      proOPEN
-               bcs       handleERR1
+haFILEok	jsl	proDOS	; go on with the show
+	dw	$2010
+	adrl	proOPEN
+	bcs	handleERR1
+	
+	lda	proOPEN+2
+	sta	proREAD+2
+	sta	proCLOSE+2
+	
+	jsr	checkFORMAT
+	bcs	handleERR
+	
+	jsr	loadIMAGE
+	bcs	handleERR
+	
+	jsr	buildEXTDIB
+	bcs	handleERR
+	
+	jsr	findDIB	; exit with Y = DIB @
+	
+	jsr	addDRIVER
+	
+handleERR	php
+	jsl	proDOS
+	dw	$2014
+	adrl	proCLOSE
+	plp
 
-               lda       proOPEN+2
-               sta       proREAD+2
-               sta       proCLOSE+2
-
-               jsr       checkFORMAT
-               bcs       handleERR
-
-               jsr       loadIMAGE
-               bcs       handleERR
-
-               jsr       buildEXTDIB
-               bcs       handleERR
-
-               jsr       findDIB               ; exit with Y = DIB @
-
-               jsr       addDRIVER
-
-handleERR      php
-               jsl       proDOS
-               dw        $2014
-               adrl      proCLOSE
-               plp
-
-handleERR1     rts
+handleERR1	rts
 
 *--------------------------------------
 *
@@ -512,48 +557,46 @@ cs_ko	sec
 * load a file image into memory
 *
 
-loadBAD        pla                             ; v1.5
-               pla
-               rts
+loadBAD	pla		; v1.5
+	pla
+	rts
 
-loadIMAGE      =         *
+loadIMAGE	PushLong	#0	; Get a new handle
+	PushLong	proEOF
+	PushWord	myID
+	PushWord	#%11000000_00001100
+	PushLong	#0
+	_NewHandle
+	bcs	loadBAD	; v1.5
+	phd		; Dereference handle
+	tsc
+	tcd
+	lda	[3]
+	sta	myMEM
+	ldy	#2
+	lda	[3],y
+	sta	myMEM+2
+	pld
+	pla
+	sta	myHA
+	pla
+	sta	myHA+2
 
-               PushLong  #0                    ; Get a new handle
-               PushLong  proEOF
-               PushWord  myID
-               PushWord  #%11000000_00001100
-               PushLong  #0
-               _NewHandle
-               bcs       loadBAD               ; v1.5
-               phd                             ; Dereference handle
-               tsc
-               tcd
-               lda       [3]
-               sta       myMEM
-               ldy       #2
-               lda       [3],y
-               sta       myMEM+2
-               pld
-               pla
-               sta       myHA
-               pla
-               sta       myHA+2
+	lda	myMEM	; Load file into memory
+	sta	proREAD+4
+	lda	myMEM+2
+	sta	proREAD+6
 
-               lda       myMEM                 ; Load file into memory
-               sta       proREAD+4
-               lda       myMEM+2
-               sta       proREAD+6
+	lda	proEOF
+	sta	proREAD+8
+	lda	proEOF+2
+	sta	proREAD+10
 
-               lda       proEOF
-               sta       proREAD+8
-               lda       proEOF+2
-               sta       proREAD+10
+	jsl	proDOS	; Read it...
+	dw	$2012
+	adrl	proREAD
 
-               jsl       proDOS                ; Read it...
-               dw        $2012
-               adrl      proREAD
-
-loadERR        rts
+loadERR	rts
 
 *--------------------------------------
 *
@@ -706,134 +749,136 @@ freeDIB99      clc                             ; at least, one is free
 * find a busy DIB
 *
 
-findBUSYDIB    =         *                     ; find a busy DIB
-               ldx       #0
-]lp            txa                             ; get the DIB @
-               asl
-               tay
-               lda       theDIB,y
-               tay
+findBUSYDIB	ldx	#0	; find a busy DIB
+]lp	txa		; get the DIB @
+	asl
+	tay
+	lda	theDIB,y
+	tay
 
-               lda       |ihaFILE,y
-               ora       |ihaFILE+2,y
-               bne       busyDIB99
+	lda	|ihaFILE,y
+	ora	|ihaFILE+2,y
+	bne	busyDIB99
 
-               inx                             ; found one free, try the next
-               cpx       #maxIMAGES
-               bcc       ]lp
+	inx		; found one free, try the next
+	cpx	#maxIMAGES
+	bcc	]lp
 
-               sec                             ; none are busy / all are free
-               rts
-busyDIB99      clc                             ; at least, one is busy, cool
-               rts
+	sec		; none are busy / all are free
+	rts
+busyDIB99	clc		; at least, one is busy, cool
+	rts
 
 *--------------------------------------
 *
 * find a DIB
 *
 
-findDIB        jsr       findFREEDIB           ; find a free DIB
-                                               ; we know there is one free
-               tya
-               pha
-               sta       dibLIST+4             ; for INSTALL_DRIVER
+findDIB	jsr	findFREEDIB	; find a free DIB
+			; we know there is one free
+	tya
+	pha
+	sta	dibLIST+4	; for INSTALL_DRIVER
 
-               ldx       #0                    ; copy our extended DIB info
-]lp            lda       EXTDIB,x
-               sta       |ifgDISK,y
-               iny
-               iny
-               inx
-               inx
-               cpx       #sizeEXTDIB
-               bne       ]lp
-
-               ply
-
-               lda       blockCOUNT
-               sta       |dblockcount,y
-               lda       blockCOUNT+2
-               sta       |dblockcount+2,y
+	ldx	#0	; copy our extended DIB info
+]lp	lda	EXTDIB,x
+	sta	|ifgDISK,y
+	iny
+	iny
+	inx
+	inx
+	cpx	#sizeEXTDIB
+	bne	]lp
+	               
+	ply
+	
+	lda	blockCOUNT
+	sta	|dblockcount,y
+	lda	blockCOUNT+2
+	sta	|dblockcount+2,y
 
 *----------- Handle write access
 
-               ldx       #dftCHAR
-               lda       proACCESS             ; set write access or not...
-               and       #$0002                ; 0000_0000_0000_0010
-               bne       ff1
+	ldx	#dftCHAR	; v1.7 - get default read-write parms
+	
+	lda	thePARM	; did we ask for read-only?
+	cmp	#readOnly
+	beq	ff_ro	; yes, jump
 
-               txa                             ; only read access
-               and       #$ffb7                ; 1111_1111_1011_0111
-               tax
+	lda	proACCESS	; set write access or not...
+	and	#$0002	; 0000_0000_0000_0010
+	bne	ff1	; branch if we can write
 
-ff1            txa
-               sta       |dchar,y
+ff_ro	txa		; only read access
+	and	#$ffb7	; 1111_1111_1011_0111
+	tax
+
+ff1	txa
+	sta	|dchar,y
 
 *----------- Set device ID
 
-               lda       theDEVID              ; Set device ID
-               sta       |ddeviceid,y
+	lda	theDEVID	; Set device ID
+	sta	|ddeviceid,y
 
-               tyx                             ; save Y
+	tyx		; save Y
 
 *----------- Copy GS/OS pathname
 
-               lda       ptrGSOS               ; Get the source GS/OS pathname
-               sta       ptrSPATH
-               lda       ptrGSOS+2
-               sta       ptrSPATH+2
+	lda	ptrGSOS	; Get the source GS/OS pathname
+	sta	ptrSPATH
+	lda	ptrGSOS+2
+	sta	ptrSPATH+2
+	
+	lda	|iptrGSOS,y
+	sta	ptrDPATH
+	
+	lda	[ptrSPATH]	; ...and copy
+	tay
+]lp	lda	[ptrSPATH],y
+	sta	(ptrDPATH),y
+	dey
+	bpl	]lp
 
-               lda       |iptrGSOS,y
-               sta       ptrDPATH
-
-               lda       [ptrSPATH]            ; ...and copy
-               tay
-]lp            lda       [ptrSPATH],y
-               sta       (ptrDPATH),y
-               dey
-               bpl       ]lp
-
-               txy                             ; restore Y (not useful but nice)
-               clc
-               rts
+	txy		; restore Y (not useful but nice)
+	clc
+	rts
 
 *--------------------------------------
 
-addDRIVER      =         *                     ; add the driver to the list
-
-               ldal      GSOSBusy              ; Thank you Window Manager
-               bmi       Exit
-               ora       #$8000
-               stal      GSOSBusy
-
-               phd
-               lda       #$bd00
-               tcd
-
-               sep       #$20
-               ldal      $e0c068
-               pha
-               ldal      $e0c08b
-               ldal      $e0c08b
-               rep       #$20
-
-               ldx       #dibLIST
-               ldy       #^dibLIST
-               jsl       INSTALL_DRIVER
-
-               sep       #$20
-               pla
-               stal      $e0c068
-               rep       #$20
-
-               pld
-
-               ldal      GSOSBusy
-               asl
-               lsr
-               stal      GSOSBusy
-
-Exit           rts
+addDRIVER	ldal	GSOSBusy	; add the driver to the list
+	bmi	Exit	; Thank you Window Manager
+	ora	#$8000
+	stal	GSOSBusy
+	
+	phd
+	lda	#$bd00
+	tcd
+	
+	sep	#$20
+	ldal	$e0c068
+	pha
+	ldal	$e0c08b
+	ldal	$e0c08b
+	rep	#$20
+	
+	ldx	#dibLIST
+	ldy	#^dibLIST
+	jsl	INSTALL_DRIVER
+	
+	sep	#$20
+	pla
+	stal	$e0c068
+	rep	#$20
+	
+	pld
+	
+	ldal	GSOSBusy
+	asl
+	lsr
+	stal	GSOSBusy
+	
+Exit	rts
 
 *--------------------------------------
 
@@ -887,14 +932,17 @@ byeMENU        ds        2
 
 *-----------
 
-theFORMAT      ds        2                     ; 0: PO/DSK 140KB
-                                               ; 1: PO 800KB
-                                               ; 2: 2MG 140/800KB
+theFORMAT	ds	2	; 0: PO/DSK 140KB
+			; 1: PO 800KB
+			; 2: 2MG 140/800KB
 
-theDEVID       ds        2                     ; 0 for 5.25 disks
-; 3 for 3.5 disks
+theDEVID	ds	2	; 0 for 5.25 disks
+			; 3 for 3.5 disks
 
-theINDEX       ds        2                     ; a simple index
+theINDEX	ds	2	; a simple index
+
+thePARM	ds	2	; mountImage: 0, 1, 2
+			; unmountImage: 0,1
 
 *---
 

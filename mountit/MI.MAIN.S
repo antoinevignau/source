@@ -851,28 +851,27 @@ check149       sec                             ; It is an unknown disk
 * find a free DIB
 *
 
-findFREEDIB    =         *                     ; find a free DIB
-               ldx       #0
-]lp            txa                             ; get the DIB @
-               asl
-               tay
-               lda       theDIB,y
-               tay
+findFREEDIB	ldx	#0	; find a free DIB
+]lp	txa                             ; get the DIB @
+	asl
+	tay
+	lda	theDIB,y
+	tay
 
-               lda       |ihaFILE,y
-               ora       |ihaFILE+2,y
-               bne       freeDIB22
-               lda       |ddevnumber,y
-               beq       freeDIB99
+	lda	|ihaFILE,y
+	ora	|ihaFILE+2,y
+	bne	freeDIB22
+	lda	|ddevnumber,y
+	beq	freeDIB99
 
-freeDIB22      inx                             ; found one busy, try the next
-               cpx       #maxIMAGES
-               bcc       ]lp
+freeDIB22	inx		; found one busy, try the next
+	cpx	#maxIMAGES
+	bcc	]lp
 
-               sec                             ; none are free
-               rts
-freeDIB99      clc                             ; at least, one is free
-               rts
+	sec		; none are free
+	rts
+freeDIB99	clc		; at least, one is free
+	rts
 
 *--------------------------------------
 *

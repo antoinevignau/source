@@ -7116,7 +7116,7 @@ Anon46
 +0004  004E96  CLR.L      -(A7)                                    | 42A7
 +0006  004E98  MOVE.L     $0026(A4),-(A7)                          | 2F2C 0026
 +000A  004E9C  JSR        Anon59              ; 000057E0           | 4EBA 0942	loadSCENE
-+000E  004EA0  JSR        Anon47              ; 00004F3A           | 4EBA 0098
++000E  004EA0  JSR        Anon47              ; 00004F3A           | 4EBA 0098	drawSCENE
 +0012  004EA4  MOVE.W     #$0001,D7                                | 3E3C 0001
 +0016  004EA8  CLR.L      -(A7)                                    | 42A7
 +0018  004EAA  MOVE.W     D7,-(A7)                                 | 3F07
@@ -7132,7 +7132,7 @@ Anon46
 +003E  004ED0  CLR.L      -(A7)                                    | 42A7
 +0040  004ED2  MOVE.L     D5,-(A7)                                 | 2F05
 +0042  004ED4  JSR        Anon63              ; 000058F0           | 4EBA 0A1A	loadOBJECT
-+0046  004ED8  JSR        Anon47              ; 00004F3A           | 4EBA 0060
++0046  004ED8  JSR        Anon47              ; 00004F3A           | 4EBA 0060	drawOBJECT
 +004A  004EDC  ADDQ.W     #$1,D7                                   | 5247
 +004C  004EDE  JMP        Anon46+$0016        ; 00004EA8           | 4EFA FFC8
 +0050  004EE2  MOVE.W     #$0001,D7                                | 3E3C 0001
@@ -7150,7 +7150,7 @@ Anon46
 +007C  004F0E  CLR.L      -(A7)                                    | 42A7
 +007E  004F10  MOVE.L     D5,-(A7)                                 | 2F05
 +0080  004F12  JSR        Anon63              ; 000058F0           | 4EBA 09DC	loadOBJECT
-+0084  004F16  JSR        Anon47              ; 00004F3A           | 4EBA 0022
++0084  004F16  JSR        Anon47              ; 00004F3A           | 4EBA 0022	drawOBJECT
 +0088  004F1A  ADDQ.W     #$1,D7                                   | 5247
 +008A  004F1C  JMP        Anon46+$0054        ; 00004EE6           | 4EFA FFC8
 +008E  004F20  MOVE.L     $0022(A4),D0                             | 202C 0022
@@ -7158,9 +7158,14 @@ Anon46
 +0096  004F28  CLR.L      -(A7)                                    | 42A7
 +0098  004F2A  MOVE.L     D0,-(A7)                                 | 2F00
 +009A  004F2C  JSR        Anon62              ; 000058AC           | 4EBA 097E	loadCHARACTER
-+009E  004F30  JSR        Anon47              ; 00004F3A           | 4EBA 0008
++009E  004F30  JSR        Anon47              ; 00004F3A           | 4EBA 0008	drawCHARACTER
 +00A2  004F34  MOVEM.L    (A7)+,D5-D7                              | 4CDF 00E0
 +00A6  004F38  RTS                                                 | 4E75
+
+-------------------------------------------------------------------
+DRAW SOMETHING (SCENE, CHARACTER, OBJECT)
+-------------------------------------------------------------------
+
 Anon47
 +0000  004F3A  LINK       A6,#$0000                                | 4E56 0000
 +0004  004F3E  MOVEM.L    D3-D5/A2-A4,-(A7)                        | 48E7 1C38

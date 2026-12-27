@@ -141,6 +141,10 @@ doHELLO	ldal	myFINDERFLAG	; Is it a redundant Hello?
 	PushLong	#outMENUUPDATE
 	_SendRequest
 
+	lda	haDP	; do we come back?
+	ora	haDP+2	; 
+	bne	gotDP	; yes
+
 	PushLong	#0
 	PushLong	#$100
 	PushWord	myID
@@ -159,7 +163,7 @@ doHELLO	ldal	myFINDERFLAG	; Is it a redundant Hello?
 	plx
 	stx	haDP+2
 
-	inc	myFINDERFLAG	; we're started
+gotDP	inc	myFINDERFLAG	; we're started
 	
 	plb
 	brl	myREQUESTok

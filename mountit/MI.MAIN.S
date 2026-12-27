@@ -117,11 +117,11 @@ myREQUESTko	pld
 *--------------------------------------
 
 doSRQGOAWAY	ldy	#2
-	ldal	myID
+	lda	#0	; as I refuse to go away (was myID)
 	sta	[dataOut],y
 	iny
 	iny
-	lda	#0	; Not OK to shut me down
+	lda	#0	; NOT OK to shut me down
 	sta	[dataOut],y
 	bra	myREQUESTok
 
@@ -306,7 +306,6 @@ doUNMOUNT1	ldy	#2
 
 	jsr	unmountME
 
-	plp		; v1.4
 	pld		; restore and exit
 	plb
 

@@ -26,11 +26,11 @@ diskSwitchedBit	=	$0001
 diskInDriveBit	=	$0010
 diskModifyBit	=	$0100
 
-mountImage	=	$bd01
-unmountImage	=	$bd02
-
 FALSE	=	$0000
 TRUE	=	$ffff
+
+mountImage	=	$bd01
+unmountImage	=	$bd02
 
 noChange	=	$0000	; use disk image file parms
 readOnly	=	$0001	; force read-only mode

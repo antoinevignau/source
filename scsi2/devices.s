@@ -8,8 +8,6 @@
 
 	mx        %00
                 rel
-	typ       S16
-                dsk       devices.l      
                 lst       off            
 
 *----------
@@ -23,6 +21,16 @@
 
 Debut           =         $00            
 GSOS            =         $e100a8        
+
+*---------- From MountIt
+
+mountImage	=	$bd01
+unmountImage	=	$bd02
+
+noChange	=	$0000	; use disk image file parms
+readOnly	=	$0001	; force read-only mode
+readWrite	=	$0002	; force read-write if possible
+noUpdate	=	$0001	; don't update image for unmountImage
 
 *----------
 
@@ -119,6 +127,10 @@ mainMENU        PushLong  #strMAINMENU
 	beq	setALL
 	cmp	#"2"
 	beq	setBLOCK
+	cmp	#"3"
+	beq	doMOUNT
+	cmp	#"4"
+	beq	doUNMOUNT
 	bne	mainMENU
 
 *----------------------------
@@ -155,7 +167,40 @@ showALL	sta	devMASK
 	jsr	pollDEVICES
 	jsr	waitFORKEY
 	jmp	mainMENU
-	
+
+doMOUNT	bra	doMOUNT_HOP
+
+doUNMOUNT	PushWord	#unmountImage
+	PushWord	#$8001
+	PushLong	#myBRUTAL
+	PushLong	#dataInUnmount
+	PushLong	#0	; dataOut
+	_SendRequest
+	jmp	mainMENU
+
+*---
+
+doMOUNT_HOP	PushWord	#mountImage
+	PushWord	#$8001
+	PushLong	#myBRUTAL
+	PushLong	#dataInMount
+	PushLong	#0	; dataOut
+	_SendRequest
+	jmp	mainMENU
+
+*---
+
+myBRUTAL       str       'BrutalDeluxe~MountIt~'
+pGENESYS	strl	'/Projects/MountIt/Genesys.2mg'
+
+dataInMount	dw	2	; +0: word pCount
+	adrl	pGENESYS	; +2: long pointer to pathname
+	dw	noChange	; +6: word read/write mode defined by file access
+
+dataInUnmount	dw	2	; +0: word pCount
+	adrl	pGENESYS	; +2: long pointer to pathname
+	dw	noUpdate	; +6: word read/write mode defined by file access
+
 *----------------------------
 * POLL DEVICES
 *----------------------------
@@ -189,6 +234,7 @@ found           lda	proDINFO+8     ; block device
 * x - $xxxx - .NAMEOFDEVICE
 
 showDEVICEINFO  lda	proDINFO+2     
+	sta	proDSTATUS+2
                 pha                      ; from a word to a string
                 pha                      
                 pha                      
@@ -218,16 +264,55 @@ showDEVICEINFO  lda	proDINFO+2
                                          
                 PushLong	#devINFO2      
                 _WriteString                 
+
+                lda	devINFO1       ; from a STR to a STRL
+                xba                      
+                sta	devINFO1       
                                          
-                PushWord	  #$0d           
-                _WriteChar                 
-                rts                      
+*--- Get device status
+
+	lda	proDINFO+20	; deviceID
+	beq	sdi_next	; skip 5.25" disks
+
+	jsl	GSOS	; DStatus
+	dw	$202d
+	adrl	proDSTATUS
+
+	lda	proDLIST	; bit 4 is 1 if disk is in drive
+	and	#dcONLINE
+	beq	sdi_next
+
+*--- Get volume name if disk is in drive
+
+	jsl	GSOS
+	dw	$2008
+	adrl	proVOLUME
+	bcs	sdi_next
+	
+	lda	volNAME1
+	xba
+	sta	volNAME1
+	
+	PushLong	#strSEPARATOR
+	_WriteCString
+	
+	PushLong	#volNAME2
+	_WriteString
+
+	stz	volNAME1
+	
+*--- Next line please
+
+sdi_next	PushWord	  #$0d           
+	_WriteChar                 
+	rts                      
                                          
 *---------- Data
                                          
 strDEV          asc	'$'            
 strDEVID        asc	'0000 - '00    
-                                         
+strSEPARATOR	asc	' - '00
+
 *----------------------------
 * TEXT ROUTINES
 *----------------------------
@@ -260,6 +345,8 @@ strMAINMENU	asc	0d'Show devices'0d
 	asc	'(c) 2023, Brutal Deluxe Software'0d
 	asc	' 1. Show all devices'0d
 	asc	' 2. Show block devices only'0d
+	asc	' 3. Mount Genesys.2mg disk image'0d
+	asc	' 4. Unmount Genesys.2mg disk image'0d
 	asc	' Q. Quit'0d00
 
 *--- GS/OS
@@ -269,7 +356,7 @@ devMASK	dw	dcBLOCKDEVICE  ; default for block devices
 proQUIT         dw	2              ; pcount
                 ds	4              ; pathname
                 ds	2              ; flags
-                                         
+
 proDINFO        dw	8              ; Parms for DInfo
                 ds	2              ; 02 device num
                 adrl	devINFO        ; 04 device name
@@ -279,11 +366,29 @@ proDINFO        dw	8              ; Parms for DInfo
                 ds	2              ; 10 unit number
                 ds	2              ; 12 version
                 ds	2              ; 14 device id
-                                         
+
 devINFO         dw	$0032          ; buffer size
 devINFO1        db	$00            ; length
 devINFO2        db	$00            
 devINFO3        ds	$30            ; data
+
+proDSTATUS	dw	5
+	ds	2
+	dw	$0000	; device status
+	adrl	proDLIST
+	adrl	32	; requestCount
+	ds	4	; transferCount
+
+proDLIST	ds	32	; +0: statusWord
+			; +2: numBlocks
+proVOLUME	dw	2
+	adrl	devINFO1
+	adrl	volNAME
+
+volNAME	dw	$0032	; buffer size
+volNAME1	db	$00	; length
+volNAME2	db	$00            
+volNAME3	ds	$30	; data
 
 *----------
                                          

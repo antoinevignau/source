@@ -948,14 +948,14 @@ multiPTR      ds        2               ; good
 replyPTR      ds        2               ; good
               ds        2               ; fileType
               ds        4               ; auxType
-              ds        2               ; nameRefDesc
+              dw        0              ; nameRefDesc
               adrl      namePTR         ; nameRef
-              ds        2               ; pathRefDesc
+              dw        0               ; pathRefDesc
               adrl      pathPTR         ; pathRef
 
-namePTR       dw        512
-namePTR1      ds        510
+namePTR       dw        1026
+namePTR1      ds        1024
 
-pathPTR       dw        512
-pathPTR1      ds        510
+pathPTR       dw        1026
+pathPTR1      ds        1024
 

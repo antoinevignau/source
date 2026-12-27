@@ -4,6 +4,11 @@
 * (c) 2009, Brutal Deluxe Software
 *
 
+result	=	$10
+reqCode	=	$0e
+dataIn	=	$0a
+dataOut	=	$06
+
 Debut	=	$00
 Arrivee	=	$04
 Third	=	$08
@@ -23,6 +28,9 @@ diskModifyBit	=	$0100
 
 mountImage	=	$bd01
 unmountImage	=	$bd02
+
+FALSE	=	$0000
+TRUE	=	$ffff
 
 noChange	=	$0000	; use disk image file parms
 readOnly	=	$0001	; force read-only mode

@@ -26,7 +26,7 @@
 *       dataOut buffer is not used
 *       result is either OK ($0000) or not OK ($8000)
 *
-*     unmountImage ($BD02) not coded yet
+*     unmountImage ($BD02)
 *       dataIn +0 word parameter count (1 or 2)
 *              +2 long pointer to class-one pathname
 *              +6 word update mode (0: update, 1: don't update)
@@ -72,12 +72,14 @@ myREQUEST	phd
 	tsc
 	tcd
 
-	stz	$10	; v1.4
+	stz	result	; v1.4
 
 	lda	#0
 	stal	thePARM	; v1.7
 	
-	lda	$0e
+	lda	reqCode
+	cmp	#3
+	beq	doSRQGOAWAY	; srqGoAway
 	cmp	#$0100	; finderSaysHello
 	bne	myREQUEST1
 	brl	doHELLO
@@ -98,7 +100,7 @@ myREQUEST4	cmp	#unmountImage	; $bd02 / unmountImage
 	brl	doUNMOUNT
 
 myREQUESTok	lda	#$8000
-	sta	$10
+	sta	result
 
 myREQUESTko	pld
 	lda	$02,s
@@ -114,67 +116,85 @@ myREQUESTko	pld
 
 *--------------------------------------
 
-doHELLO        phb
-               phk
-               plb
-
-               PushWord  #$800f
-               PushWord  #$8001
-               PushLong  #myAPPLE
-               PushLong  #menuUPDATE
-               PushLong  #outMENUUPDATE
-               _SendRequest
-
-               PushLong  #0
-               PushLong  #$100
-               PushWord  myID
-               PushWord  #%11000000_00000101
-               PushLong  #0
-               _NewHandle
-               bcs       badHELLO
-               phd
-               tsc
-               tcd
-               lda       [3]
-               sta       myDP
-               pld
-               plx
-               stx       haDP
-               plx
-               stx       haDP+2
-
-               plb
-               brl       myREQUESTok
-
-badHELLO       pla                             ; v1.5
-               pla
-               plb
-               brl       myREQUESTko
+doSRQGOAWAY	ldy	#2
+	ldal	myID
+	sta	[dataOut],y
+	iny
+	iny
+	lda	#0	; Not OK to shut me down
+	sta	[dataOut],y
+	bra	myREQUESTok
 
 *--------------------------------------
 
-doBYE          phb
-               phk
-               plb
+doHELLO	ldal	myFINDERFLAG	; Is it a redundant Hello?
+	bne	myREQUESTko	; yes, exit
 
-               PushWord  #$8014                ; Remove me...
-               PushWord  #$8001
-               PushLong  #myAPPLE
-               pea       $0000
-               PushWord  menuUPDATEID
-               PushLong  #byeMENU
-               _SendRequest
+	phb		; no, start me
+	phk
+	plb
 
-               PushLong  haDP
-               _DisposeHandle
+	PushWord	#$800f
+	PushWord	#$8001
+	PushLong	#myAPPLE
+	PushLong	#menuUPDATE
+	PushLong	#outMENUUPDATE
+	_SendRequest
 
-               plb
-               brl       myREQUESTok
+	PushLong	#0
+	PushLong	#$100
+	PushWord	myID
+	PushWord	#%11000000_00000101
+	PushLong	#0
+	_NewHandle
+	bcs	badHELLO
+	phd
+	tsc
+	tcd
+	lda	[3]
+	sta	myDP
+	pld
+	plx
+	stx	haDP
+	plx
+	stx	haDP+2
+
+	inc	myFINDERFLAG	; we're started
+	
+	plb
+	brl	myREQUESTok
+	
+badHELLO	pla		; v1.5
+	pla
+	plb
+	brl	myREQUESTko
+
+*--------------------------------------
+
+doBYE	phb
+	phk
+	plb
+
+	lda	myFINDERFLAG	; v1.7 - check the Finder is away
+	beq	doBYE_1
+	
+	PushWord	#$8014	; Remove me from the menu list...
+	PushWord	#$8001
+	PushLong	#myAPPLE
+	pea	$0000
+	PushWord	menuUPDATEID
+	PushLong	#byeMENU
+	_SendRequest
+
+	stz	myFINDERFLAG	; v1.7 - ...once (to avoid removing the menu again)
+	
+doBYE_1	plb
+	brl	myREQUESTok
 
 *--------------------------------------
 
 doOPEN	ldy	#10
-	lda	[$0a],y
+	lda	[dataIn],y
 	beq	doOPEN1	; UNK file
 	cmp	#$04	; TXT file
 	beq	doOPEN1
@@ -186,11 +206,11 @@ doOPEN	ldy	#10
 	brl	myREQUESTko
 
 doOPEN1	ldy	#2	; Get pathPtr
-	lda	[$0a],y
+	lda	[dataIn],y
 	tax
 	iny
 	iny
-	lda	[$0a],y
+	lda	[dataIn],y
 
 doOPEN_ALT	stal	proOPEN+6
 	txa
@@ -223,7 +243,7 @@ doOPEN2	brl	myREQUESTok
 * MOUNT DISK IMAGE ($BD01) CALL
 *--------------------------------------
 
-doMOUNT	lda	[$0a]	; check parm count
+doMOUNT	lda	[dataIn]	; check parm count
 	beq	doMOUNT_ERR	; none, exit
 	cmp	#2+1
 	bcs	doMOUNT_ERR	; more than 2
@@ -231,15 +251,15 @@ doMOUNT	lda	[$0a]	; check parm count
 	bcc	doMOUNT1
 
 	ldy	#6
-	lda	[$0a],y
+	lda	[dataIn],y
 	stal	thePARM	; 0: as-is, 1: force read, 2: force write
 
 doMOUNT1	ldy	#2
-	lda	[$0a],y	; v1.7
+	lda	[dataIn],y	; v1.7
 	tax
 	iny
 	iny
-	lda	[$0a],y
+	lda	[dataIn],y
 	bra	doOPEN_ALT
 
 doMOUNT_ERR	brl	myREQUESTko
@@ -248,7 +268,7 @@ doMOUNT_ERR	brl	myREQUESTko
 * UNMOUNT DISK IMAGE ($BD02) CALL
 *--------------------------------------
 
-doUNMOUNT	lda	[$0a]	; check parm count
+doUNMOUNT	lda	[dataIn]	; check parm count
 	beq	doMOUNT_ERR	; none, exit
 	cmp	#2+1
 	bcs	doMOUNT_ERR	; more than 2
@@ -256,15 +276,15 @@ doUNMOUNT	lda	[$0a]	; check parm count
 	bcc	doUNMOUNT1
 
 	ldy	#6
-	lda	[$0a],y
+	lda	[dataIn],y
 	stal	thePARM	; 0: update, 1: don't update
 
 doUNMOUNT1	ldy	#2
-	lda	[$0a],y	; v1.7
+	lda	[dataIn],y	; v1.7
 	tax
 	iny
 	iny
-	lda	[$0a],y
+	lda	[dataIn],y
 	tay
 
 *--- Set the environment and save pathname pointer
@@ -351,7 +371,16 @@ removeME	phy		; remove
 
 	jsr	updateFILE
 
-removeME_1	ply		; dispose memory...
+removeME_1	ply
+	phy
+	lda	|ddevnumber,y	; eject medium
+	sta	proDCONTROL+2
+	
+	jsl	proDOS
+	dw	$202E
+	adrl	proDCONTROL
+	
+	ply		; clear memory
 	phy
 	lda	|ihaFILE+2,y
 	pha
@@ -359,7 +388,7 @@ removeME_1	ply		; dispose memory...
 	pha
 	_DisposeHandle
 
-	plx		; and set DIB free
+	plx		; and make our DIB available
 	stz	|ihaFILE+2,x
 	stz	|ihaFILE,x
 	rts
@@ -1003,11 +1032,18 @@ proREAD        dw        4
 proCLOSE       dw        1
                ds        2
 
-proDINFO       dw        2
-               dw        1
-               adrl      devName
+proDCONTROL	dw	5	; pCount
+	ds	2	; devNum
+	dw	2	; code = eject
+	ds	4	; list
+	ds	4	; requestCount
+	ds	4	; transferCount
 
-devName        ds        40                    ; 40 > 2+2+31
+proDINFO	dw	2
+	dw	1
+	adrl	devName
+
+devName	ds	40	; 40 > 2+2+31
 
 *---
 
@@ -1044,16 +1080,16 @@ thePARM	ds	2	; mountImage: 0, 1, 2
 
 *---
 
-dibLIST        adrl      1
-               adrl      DIBA
+dibLIST	adrl	1
+	adrl	DIBA
 
-myMEM          ds        4
-myHA           ds        4
+myMEM	ds	4
+myHA	ds	4
+myFINDERFLAG	ds	2	; 0: Finder not there, <>0: Finder there
+myID	ds	2
 
-myID           ds        2
-
-myDP           ds        2
-haDP           ds        4
+myDP	ds	2
+haDP	ds	4
 
 myAPPLE        str       'Apple~Finder~'
 myBRUTAL       str       'BrutalDeluxe~MountIt~'

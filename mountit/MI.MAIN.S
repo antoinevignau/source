@@ -18,14 +18,12 @@
 *   Talk to BrutalDeluxe~MountIt~ and say
 *
 *     mountImage ($BD01)
-*       dataIn +0 word parameter count (not used)
-*              +2 long pointer to class-one pathname
+*       dataIn +0 long pointer to class-one pathname
 *       dataOut buffer is not used
 *       result is either OK ($0000) or not OK ($8000)
 *
 *     unmountImage ($BD02) not coded yet
-*       dataIn +0 word parameter count (not used)
-*              +2 long pointer to class-one pathname
+*       dataIn +0 long pointer to class-one pathname
 *       dataOut buffer is not used
 *       result is either OK ($0000) or not OK ($8000)       
 *
@@ -178,14 +176,16 @@ doOPEN	ldy	#10
 
 	brl	myREQUESTko
 
-doMOUNT			; v1.7
 doOPEN1	ldy	#2	; Get pathPtr
 	lda	[$0a],y
-	stal	proOPEN+4
+	tax
 	iny
 	iny
 	lda	[$0a],y
-	stal	proOPEN+6
+
+doOPEN_ALT	stal	proOPEN+6
+	txa
+	stal	proOPEN+4
 
 	phb                             ; We are in our PIF
 	phk
@@ -209,6 +209,14 @@ doOPEN1	ldy	#2	; Get pathPtr
 	bcc	doOPEN2	; v1.4
 	brl	myREQUESTko
 doOPEN2	brl	myREQUESTok
+
+*--------------------------------------
+
+doMOUNT	lda	[$0a]	; v1.7
+	tax
+	ldy	#2
+	lda	[$0a],y
+	bra	doOPEN_ALT
 
 *--------------------------------------
 

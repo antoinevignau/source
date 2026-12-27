@@ -24,14 +24,14 @@
 *              +2 long pointer to class-one pathname
 *              +6 word open mode (0: as-is, 1: read-only, 2: read-write)
 *       dataOut buffer is not used
-*       result is either OK ($0000) or not OK ($8000)
+*       result is either OK ($8000) or not OK ($0000)
 *
 *     unmountImage ($BD02)
 *       dataIn +0 word parameter count (1 or 2)
 *              +2 long pointer to class-one pathname
 *              +6 word update mode (0: update, 1: don't update)
 *       dataOut buffer is not used
-*       result is either OK ($0000) or not OK ($8000)       
+*       result is either OK ($8000) or not OK ($0000)       
 *
 
 	use	MI.Equates

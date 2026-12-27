@@ -15,17 +15,19 @@
 *
 * v1.7 - AV 202612
 *   Mount/Unmount images through the IPC (HT Chris Vavruska)
-*    $BD01: mountImage
-*      dataIn +0 word parameter count (not used)
-*             +2 long pointer to class-one pathname
-*      dataOut buffer is not used
-*      result is either OK ($0000) or not OK ($8000)
+*   Talk to BrutalDeluxe~MountIt~ and say
 *
-*    $BD02: unmountImage (not coded yet)
-*      dataIn +0 word parameter count (not used)
-*             +2 long pointer to class-one pathname
-*      dataOut buffer is not used
-*      result is either OK ($0000) or not OK ($8000)       
+*     mountImage ($BD01)
+*       dataIn +0 word parameter count (not used)
+*              +2 long pointer to class-one pathname
+*       dataOut buffer is not used
+*       result is either OK ($0000) or not OK ($8000)
+*
+*     unmountImage ($BD02) not coded yet
+*       dataIn +0 word parameter count (not used)
+*              +2 long pointer to class-one pathname
+*       dataOut buffer is not used
+*       result is either OK ($0000) or not OK ($8000)       
 *
 
 	use	MI.Equates

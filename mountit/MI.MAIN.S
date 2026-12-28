@@ -25,7 +25,7 @@
 *               +2 long pointer to class-one pathname
 *               +6 word open mode (0: as-is, 1: read-only, 2: read-write)
 *       dataOut +0 word recvCount
-*               +2 word result ($0000: OK, $FFFF: NOT OK)
+*               +2 word MountIt result ($0000: OK, $FFFF: NOT OK)
 *       result is either OK ($8000) or NOT OK ($0000)
 *
 *     unmountImage ($BD02)
@@ -33,7 +33,7 @@
 *               +2 long pointer to class-one pathname
 *               +6 word update mode (0: update, 1: don't update)
 *       dataOut +0 word recvCount
-*               +2 word result ($0000: OK, $FFFF: NOT OK)
+*               +2 word MountIt result ($0000: OK, $FFFF: NOT OK)
 *       result is either OK ($8000) or not OK ($0000)       
 *
 

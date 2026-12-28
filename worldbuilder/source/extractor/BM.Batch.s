@@ -47,6 +47,12 @@ dcTEST          =         $1A44
 	jsr	doLOG_C1
 	<<<
 
+@LOG_UNF	mac
+	ldx	#^]1
+	ldy	#]1
+	jsr	doLOG_UNF
+	<<<
+
 *----------------------------------------
 * Entry point for OPEN FILE
 *----------------------------------------
@@ -149,9 +155,34 @@ af_5	lda	ptrADDRESS	; set pointers
 	@LOG_C	#errNOMACFORK
 	rts
 
+*--- We can create our IIgs application
+
+af_6	PushLong	#$DB07
+	PushLong	#$00B3
+	PushLong	#$00C3
+	PushLong	#pAPPLICATION
+	_CreateResourceFile
+	bcc	af_7
+
+	@LOG_C	#errRESFILE
+	rts
+
+af_7	pha		; space
+	PushWord	#0	; openAccess (use value from above, ie. R/W)
+	PushLong	#0	; resourceMapPtr
+	PushLong	#pAPPLICATION	; path to application
+	_OpenResourceFile
+	pla
+	bcc	af_8
+	
+	@LOG_C	#errOPENRESFILE
+	rts
+
 *--- Set pointers to resource data and resource map
 
-af_6	ldy	#2
+af_8	sta	fileID	; ID of open resource file
+
+	ldy	#2
 	lda	[dpMAC],y
 	xba
 	clc
@@ -208,15 +239,14 @@ af_6	ldy	#2
 
 *--- Print number of types in map (+1)
 
+	@LOG_C	#strNBTYPES
+
 	lda	[dpTYPELIST]
 	xba
 	inc
 	sta	nbTYPES
 	sta	nbTYPES_SAVE
 	jsr	hexIT
-
-	@LOG_C	#strNBTYPES
-	@LOG_C	#strHEX
 
 *--- Print resource type list
 
@@ -245,14 +275,12 @@ af_6	ldy	#2
 	xba
 	inc
 	jsr	hexIT
-	@LOG_C	#strHEX
 
 	@LOG_P	#strSPACE	; print offset from beginning of resource type
 	ldy	#iRT_OFFSET	; list to reference list for this type
 	lda	[dpTYPELIST],y
 	xba
 	jsr	hexIT
-	@LOG_C	#strHEX
 
 	lda	dpTYPELIST	; next entry
 	clc
@@ -290,15 +318,174 @@ af_6	ldy	#2
 	lda	dpNAMELIST
 	cmp	ptrEOF
 	bcc	]lp
-	
+
+*--- Ask information for each type of resources of the engine
+
+	lda	#rACHR
+	ldx	#^strACHR	; ACHR
+	ldy	#strACHR
+	jsr	showINFO
+
+	lda	#rACOD
+	ldx	#^strACOD	; ACOD
+	ldy	#strACOD
+	jsr	showINFO
+
+	lda	#rAOBJ
+	ldx	#^strAOBJ	; AOBJ
+	ldy	#strAOBJ
+	jsr	showINFO
+
+	lda	#rASCN
+	ldx	#^strASCN	; ASCN
+	ldy	#strASCN
+	jsr	showINFO
+
+	lda	#rASND
+	ldx	#^strASND	; ASND
+	ldy	#strASND
+	jsr	showINFO
+
+	lda	#rATXT
+	ldx	#^strATXT	; ATXT
+	ldy	#strATXT
+	jsr	showINFO
+
+	lda	#rGCOD
+	ldx	#^strGCOD	; GCOD
+	ldy	#strGCOD
+	jsr	showINFO
+
+	lda	#rPatternList
+	ldx	#^strPATT	; PATT
+	ldy	#strPATT
+	jsr	showINFO
+
+	lda	#rVERS
+	ldx	#^strVERS	; VERS
+	ldy	#strVERS
+	jsr	showINFO
+
 *--- The end!
+
+	PushWord	fileID
+	_CloseResourceFile
 
 	@LOG_C	#strDONE
 	rts
 
 *----------------------------------------
+* Show information of a resource type
+*----------------------------------------
+
+showINFO	sty	Second	; save pointer to string
+	stx	Second+2
+	sta	resourceTYPE	; and resource type
+
+	@LOG_C	#strREFHEADER	; print header
+	ldx	Second+2
+	ldy	Second
+	jsr	doLOG_UNF
+	
+	ldx	Second+2	; search for the resource type
+	ldy	Second
+	jsr	findRESOURCETYPE
+	bcc	showINFO_1	; found
+	
+	@LOG_C	#strNORESFOUND	; not found
+	sec
+	rts
+
+*--- Print number of resources
+
+showINFO_1	jsr	getREFERENCELIST
+	jsr	getRESOURCETYPECOUNT
+	sta	J	; save resource count
+
+	@LOG_C	#strREFCOUNT	; print number of resources
+	lda	J
+	jsr	hexIT
+
+*--- Print details of all resources of curent type
+
+	@LOG_C	#strREFLIST
+	
+	lda	#1	; start at index 1
+	sta	I
+	
+]lp	@LOG_P	#strRETURN
+	
+	lda	I	; get address of resource entry
+	jsr	getRESOURCEENTRYPOINTER
+
+	ldy	#iRE_ID	; print resource ID
+	lda	[dpRESOURCEENTRY],y
+	xba
+	sta	resourceID
+	jsr	hexIT
+
+	@LOG_P	#strSPACE	; print the resource address
+	jsr	getRESOURCEPOINTER
+	lda	dpRESOURCE+2
+	jsr	hexIT
+	lda	dpRESOURCE
+	jsr	hexIT
+
+	@LOG_P	#strSPACE	; print the resource length
+	ldy	#iRES_LENGTH
+	lda	[dpRESOURCE],y
+	xba
+	sta	resourceLENGTH+2
+	jsr	hexIT
+	ldy	#iRES_LENGTH+2
+	lda	[dpRESOURCE],y
+	xba
+	sta	resourceLENGTH
+	jsr	hexIT
+	
+	@LOG_P	#strSPACE	; print the resource name
+	jsr	getRESOURCENAMEPOINTER
+	bcs	showINFO_2	; it does not exist
+	jsr	doLOG_P	; it exists	// TO DO: ADD RESOURCE NAMES //
+	
+showINFO_2	lda	resourceTYPE
+	cmp	#rPatternList
+	bne	showINFO_3
+	
+	jsr	convertPATTERNS
+	
+showINFO_3	inc	I	; next entry, please
+	lda	I
+	cmp	J
+	bcc	]lp
+	beq	]lp
+	
+	rts		; we're done, return
+
+*----------------------------------------
 * Misc routines
 *----------------------------------------
+
+*-------------------------------
+* SAVE IIGS RESOURCE
+*-------------------------------
+
+saveRESOURCE	lda	resourceID	; check ID = 0
+	ora	resourceID+2
+	bne	saveRESOURCE_1
+	
+	inc	resourceID	; now ID = 1
+
+saveRESOURCE_1	PushLong	haRESOURCE	; save resource
+	PushWord	#rAttributes
+	PushWord	#rPatternList
+	PushLong	resourceID
+	_AddResource
+	rts
+	
+*-------------------------------
+* PRINT 16-BIT HEXA
+*-------------------------------
 
 hexIT	pha
 	pha
@@ -308,6 +495,8 @@ hexIT	pha
 	sta	strHEX
 	pla
 	sta	strHEX+2
+
+	@LOG_C	#strHEX
 	rts
 
 *---
@@ -317,9 +506,14 @@ strHEX	ds	5	; 4 + trailing 0
 *-------------------------------
 * FIND RESOURCE TYPE
 *-------------------------------
+* Returns a pointer to the reference type list of a specific resource
+* Eg. returns the pointer of the resource type CODE
+* Source: Figure 1-15 of More Macintosh Toolbox
+*
 * In:
-*  X/Y: pointer to resource type string
+*  X/Y: pointer to 4-char resource type string (CODE)
 * Out:
+*  X/Y: pointer to the reference type list if found, or 0 if not found
 *  Carry: clear if resource type found
 *
 *         set if resource type not found
@@ -360,15 +554,23 @@ frt_next	lda	dpTYPELIST	; next entry
 	dec	I
 	bne	]lp
 
+	ldy	#0
+	tyx
 	sec
 	rts
 
-frt_found	clc
+frt_found	ldy	dpTYPELIST
+	ldx	dpTYPELIST+2
+	clc
 	rts
 
 *-------------------------------
 * GET RESOURCE TYPE COUNT
 *-------------------------------
+* Returns the number of resources of the current type + 1
+* Eg. number of resources of type CODE
+* Source: Figure 1-15 of More Macintosh Toolbox
+*
 * In:
 * Out:
 *  A: number of resource types
@@ -378,37 +580,138 @@ getRESOURCETYPECOUNT
 	lda	[dpTYPELIST],y
 	xba
 	inc
+	clc
 	rts
 
 *-------------------------------
-* GET RESOURCE TYPE REFERENCE LIST
+* GET RESOURCE REFERENCE LIST
 *-------------------------------
+* Returns a pointer to the reference list of the current type
+* Eg. pointer to the list of references of resources of type CODE
+* Source: Figure 1-16 of More Macintosh Toolbox
+*
 * In:
 * Out:
-*  X/Y: pointer to reference list for current type
+*  X/Y: memory pointer to reference list for current type
 
-getRESOURCETYPEREFERENCELIST
+getREFERENCELIST
 	ldy	#iRT_OFFSET
 	lda	[dpTYPELIST],y
 	xba
 	clc
 	adc	ptrTYPELIST
+	sta	dpREFERENCELIST
 	tax
 	lda	#0
 	adc	ptrTYPELIST+2
+	sta	dpREFERENCELIST+2
 	tay
+	clc
 	rts
 
 *------------------------------
 * GET RESOURCE ENTRY POINTER
 *------------------------------
+* Returns a pointer to a resource entry
+* Eg. pointer to resource entry of type CODE of ID = 1
+* Source: Figure 1-16 of More Macintosh Toolbox
+*
 * In:
 *  A: resource entry to get (1..N)
 * Out:
 *  X/Y: pointer to resource entry
 
 getRESOURCEENTRYPOINTER
-	
+	cmp	#0
+	bne	grep_1
+	tay		; return 0
+	tax
+	sec
+	rts
+
+grep_1	tax		; calculate the offset
+	lda	#0	; 0 => 0
+]lp	dex		; 1 -> 12
+	cpx	#0	; 2 -> 24
+	beq	grep_2
+	clc
+	adc	#iRE_SIZE
+	bra	]lp
+
+grep_2	clc
+	adc	dpREFERENCELIST
+	sta	dpRESOURCEENTRY
+	tay
+	lda	#0
+	adc	dpREFERENCELIST+2
+	sta	dpRESOURCEENTRY+2
+	tax
+	clc
+	rts
+
+*------------------------------
+* GET RESOURCE POINTER
+*------------------------------
+* Returns a pointer to a resource of specific type and ID
+* Eg. returns the pointer to resource of type CODE and ID = 1
+* Source: Figure 1.13 of More Macintosh Toolbox
+*
+* In:
+* Out:
+*  X/Y: pointer to resource
+
+getRESOURCEPOINTER
+	ldy	#iRE_OFFDATA+1	; 24-bit addressing
+	lda	[dpRESOURCEENTRY],y
+	xba
+	clc
+	adc	ptrDATA
+	sta	dpRESOURCE
+	tax		; save low pointer to X
+	ldy	#iRE_OFFDATA
+	lda	[dpRESOURCEENTRY],y
+	and	#$ff
+	xba
+	adc	ptrDATA+2
+	sta	dpRESOURCE+2
+
+	txy		; transfert low pointer to Y
+	tax		; and set high to X
+	clc
+	rts
+
+*------------------------------
+* GET RESOURCE NAME POINTER
+*------------------------------
+* Returns a pointer to a resource name of specific type and ID
+* Eg. returns the pointer to resource name of type CODE and ID = 1
+* Source: Figure 1.13 of More Macintosh Toolbox
+*
+* In:
+* Out:
+*  X/Y: pointer to resource
+
+getRESOURCENAMEPOINTER
+	ldy	#iRE_OFFNAME	; 16-bit addressing
+	lda	[dpRESOURCEENTRY],y
+	xba
+	cmp	#$ffff
+	beq	grnp_1
+	clc
+	adc	ptrNAMELIST
+	sta	dpRESOURCENAME
+	tay
+	lda	#0
+	adc	ptrNAMELIST+2
+	sta	dpRESOURCENAME+2
+	tax
+	clc
+	rts
+grnp_1	ldy	#0
+	tyx
+	sec
+	rts
+
 *----------------------------------------
 * Entry point for SAVE LOG
 *----------------------------------------
@@ -442,6 +745,183 @@ newCONVERT
 	rts
 
 *----------------------------------------
+* Convert patterns from Mac to IIgs
+*----------------------------------------
+
+convertPATTERNS
+	lda	dpRESOURCE	; set pointer to PAT# data
+	clc
+	adc	#iRES_DATA
+	sta	Debut
+	lda	dpRESOURCE+2
+	adc	#0
+	sta	Debut+2
+	
+	lda	[Debut]	; get the number of patterns
+	xba
+	sta	patternCOUNT
+	
+	lda	Debut	; point to pattern data
+	clc
+	adc	#2
+	sta	Debut
+	lda	Debut+2
+	adc	#0
+	sta	Debut+2
+
+	lda	ptrBUFFER	; buffer d'arrivŽe
+	sta	Arrivee
+	lda	ptrBUFFER+2
+	sta	Arrivee+2
+	
+*--- Convertit tous les motifs
+
+	lda	#1
+	sta	I
+
+]lp	jsr	convertPATTERN	; convert one pattern
+	
+	inc	I	; next pattern
+	lda	I
+	cmp	patternCOUNT
+	bcc	]lp
+	beq	]lp
+
+*--- Now, save the resource
+
+*	lda	patternCOUNT
+*	asl
+*	asl
+*	asl
+*	asl
+*	asl
+	
+	pha		; define the handle size
+	pha
+	PushWord	patternCOUNT
+	PushWord	#32
+	_Multiply		; see above ;-)
+	ply
+	sty	resourceLENGTH
+	plx
+	stx	resourceLENGTH+2
+	jsr	resHANDLE	; create the handle
+
+	PushLong	ptrBUFFER	; copy data to resource handle
+	PushLong	haRESOURCE
+	PushLong	resourceLENGTH
+	_PtrToHand
+	
+	jsr	saveRESOURCE	; save the resource
+	rts		; and return (JMP would have been cool, too)
+	
+*---------------
+
+convertPATTERN	ldy	#0	; get input
+]lp	lda	[Debut],y
+	sta	patternMAC,y
+	iny
+	iny
+	cpy	#8
+	bcc	]lp
+
+	ldx	#0	; clear output
+	stz	patternIIGS,x
+	inx
+	inx
+	cpx	#32
+	bcc	]lp
+
+	ldx	#0	; source index 0..7
+	txy		; destination index 0..31
+	sep	#$30
+	lda	patternMAC,x
+	jsr	convertBYTE
+	inx
+	cpx	#8
+	bcc	]lp
+
+	rep	#$30	; save IIgs pattern
+	ldy	#0
+]lp	lda	patternIIGS,y
+	sta	[Arrivee],y
+	iny
+	iny
+	cpy	#32
+	bcc	]lp
+	
+	lda	Arrivee	; next destination address
+	clc
+	adc	#32
+	sta	Arrivee
+	lda	Arrivee+2
+	adc	#0
+	sta	Arrivee+2
+	rts
+
+*---
+
+	mx	%11
+
+convertBYTE	lda	patternMAC,x
+	and	#%10000000
+	beq	cb_7
+	lda	#$F0
+	sta	patternIIGS,y
+cb_7	lda	patternMAC,x
+	and	#%01000000
+	beq	cb_6
+	lda	patternIIGS,y
+	ora	#$0F
+	sta	patternIIGS,y
+cb_6	iny
+	lda	patternMAC,x
+	and	#%00100000
+	beq	cb_5
+	lda	#$F0
+	sta	patternIIGS,y
+cb_5	lda	patternMAC,x
+	and	#%00010000
+	beq	cb_4
+	lda	patternIIGS,y
+	ora	#$0F
+	sta	patternIIGS,y
+cb_4	iny
+	lda	patternMAC,x
+	and	#%00001000
+	beq	cb_3
+	lda	#$F0
+	sta	patternIIGS,y
+cb_3	lda	patternMAC,x
+	and	#%00000100
+	beq	cb_2
+	lda	patternIIGS,y
+	ora	#$0F
+	sta	patternIIGS,y
+cb_2	iny
+	lda	patternMAC,x
+	and	#%00000010
+	beq	cb_1
+	lda	#$F0
+	sta	patternIIGS,y
+cb_1	lda	patternMAC,x
+	and	#%00000001
+	beq	cb_0
+	lda	patternIIGS,y
+	ora	#$0F
+	sta	patternIIGS,y
+cb_0	iny
+	rts
+	
+	mx	%00
+	
+*--- Data
+
+patternCOUNT	ds	2	; number of MAC patterns
+patternMAC	ds	8
+patternIIGS	ds	32
+
+*----------------------------------------
 * MEMORY DATA
 *----------------------------------------
 
@@ -458,7 +938,7 @@ nbTYPES_SAVE	ds	2	; backup value
 * GS/OS DATA
 *----------------------------------------
 
-sLOG	strl	'Logfile.txt'
+sLOG	strl	'Logfile.txt'	; default logfile name
 
 macOPEN	dw	15	; pcount
 	ds	2	; ref_num
@@ -487,12 +967,40 @@ macREAD	dw	5	; +0  pcount
 macCLOSE	dw	1	; +0  pcount
 	ds	2	; +2  ref_num
 
+*----------------------------------------
+* RESOURCE DATA
+*----------------------------------------
+
+strACHR	asc	'ACHR'	; Character		$BD01
+strACOD	asc	'ACOD'	; Code		$BD02
+strAOBJ	asc	'AOBJ'	; Object		$BD03
+strASCN	asc	'ASCN'	; Scene		$BD04
+strASND	asc	'ASND'	; Sound		$BD05
+strATXT	asc	'ATXT'	; Text		$BD06
+strGCOD	asc	'GCOD'	; Global code		$BD07
+strPATT	asc	'PAT#'	; Pattern (to rewrite)	$802F rPatternList (from 8 bytes to 32 bytes)
+strVERS	asc	'VERS'	; Game version		$BD08
+
+* Type and ID of $0000 is invalid on the IIgs
+* CreateResourceFile
+* OpenResourceFile
+* AddResource
+* RMSetResourceName(rType:word, rID:word, namePtr: @pString)
+* AddResource
+* CloseResourceFile
+
+resourceTYPE	ds	2	; requested IIgs resource type
+resourceID	ds	4	; where we temporary store the resource ID
+resourceLENGTH	ds	4	; length of resource
+fileID	ds	2	; ID of open resource file
+
+pAPPLICATION	strl	'8/Application'
 
 *----------------------------------------
 * TEXT DATA
 *----------------------------------------
 
-strOPENING	asc	'Opening '00
+strOPENING	asc	0d0d'Opening '00	; heading CR b/c we append data
 errMACOPEN	asc	0d'ERR>>> Error while opening file.'00
 errMACREAD	asc	0d'ERR>>> Error while reading file.'00
 errMACCLOSE	asc	0d'ERR>>> Error while closing file.'00
@@ -501,11 +1009,21 @@ errNOMACFORK	asc	0d'ERR>>> Not a Macintosh resource file.'00
 errMEMORY	asc	0d'ERR>>> Memory error.'00
 strDONE	asc	0d0d'SUCCESS>>> Done!'00
 
-strNBTYPES	asc	0d'Number of types in the map (+1) : $'00
+errRESFILE	asc	0d'ERR>>> Cannot create resource file'00
+errOPENRESFILE	asc	0d'ERR>>> Cannot open resource file'00
+
+strNBTYPES	asc	0d'Number of types in the map: $'00
 strHTYPELIST	asc	0d0d'Resource type list'
 	asc	0d'Type Cnt  Offset'00
 strHNAMELIST	asc	0d0d'Resource name list'00
 
+strNORESFOUND	asc	0d'ERR>>> No resources found.'00
+
+strREFHEADER	asc	0d0d'List of resources of type '00
+strREFCOUNT	asc	0d'Number of resources: $'00
+strREFLIST	asc	0d'ID     RAM Ptr    Length    Name'00
+*	asc	'  0000 00000000  00000000 blah'
+	
 *----------------------------------------
 * ANALYZE FILE
 *----------------------------------------

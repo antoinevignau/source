@@ -42,19 +42,32 @@ wDISK          =         $1A00                ;
 wOPTIONS       =         $1B00                ;
 wNIBBLE        =         $1C00                ;
 
-refIsPointer   =         $0
-refIsHandle    =         $1
-refIsResource  =         $2
+refIsPointer	=	$0
+refIsHandle	=	$1
+refIsResource	=	$2
 
-loadSTR        =         $0001
-saveSTR        =         $0002
-folderSTR      =         $0003
+rAttributes	=	%1100000000011100	; see Toolbox Reference Volume III
+rACHR	=	$BD01
+rACOD	=	$BD02
+rAOBJ	=	$BD03
+rASCN	=	$BD04
+rASND	=	$BD05
+rATXT	=	$BD06
+rGCOD	=	$BD07
+rVERS	=	$BD08
+rPatternList	=	$802F
 
-Debut          =         $00
-Arrivee        =         $04
-Second         =         $08
+loadSTR	=	$0001
+saveSTR	=	$0002
+folderSTR	=	$0003
+
+Debut	=	$00
+Arrivee	=	Debut+4
+Second	=	Arrivee+4
 
 dpBUF	=	$10
+
+* Figure 1.12 & Figure 1.14
 
 dpMAC	=	$20	; pointer to resource file
 dpDATA	=	dpMAC+4	; pointer to resource data
@@ -63,11 +76,17 @@ dpTYPELIST	=	dpMAP+4	; pointer to resource type list
 dpNAMELIST	=	dpTYPELIST+4	; pointer to resource name list
 dpREFERENCELIST	=	dpNAMELIST+4	; pointer to reference list for resource type
 dpRESOURCEENTRY	=	dpREFERENCELIST+4 ; pointer to a resource entry
+dpRESOURCE	=	dpRESOURCEENTRY+4 ; pointer to a resource
+dpRESOURCENAME	=	dpRESOURCE+4	; pointer to a resource name
+	=	
+* Figure 1.15
 
 iRT_NAME	=	0	; 4 RT = Resource Type
 iRT_COUNT	=	iRT_NAME+4	; 2
 iRT_OFFSET	=	iRT_COUNT+2	; 2
 iRT_SIZE	=	8
+
+* Figure 1.16
 
 iRE_ID	=	0	; 2 RE = Resource Entry
 iRE_OFFNAME	=	iRE_ID+2	; 2
@@ -76,10 +95,15 @@ iRE_OFFDATA	=	iRE_ATTR+1	; 3
 iRE_HANDLE	=	iRE_OFFDATA+3	; 4
 iRE_SIZE	=	12
 
+* Figure 1.13
+
+iRES_LENGTH	=	0	; 4 R = Resource
+iRES_DATA	=	iRES_LENGTH+4	; variable
+
 I	=	$80
-J	=	J+2
-K	=	K+2
-L	=	L+2
+J	=	I+2
+K	=	J+2
+L	=	K+2
 
 proDOS	=	$e100a8
 GSOS	=	$e100a8
@@ -582,11 +606,49 @@ meSETUP2       pha
 * MEMOIRE
 *----------------------------------------
 
+resHANDLE	pha
+	pha
+	phx
+	phy
+	
+	lda	haRESOURCE	; first, dispose handle
+	ora	haRESOURCE+2	; if it exists
+	beq	resHANDLE_1
+
+	PushLong	haRESOURCE
+	_DisposeHandle
+
+	stz	haRESOURCE
+	stz	haRESOURCE+2
+
+resHANDLE_1	PushWord	myID	; then ask for memory
+	PushWord	#%11000000_00001100	; blocked, fixed, no special memory, page aligned
+	PushLong	#0
+	_NewHandle
+	ply
+	sty	haRESOURCE
+	plx
+	stx	haRESOURCE+2
+	rts
+
+*---------------
+
 makeHANDLE	pha
 	pha
 	phx
 	phy
-	PushWord	myID
+	
+	lda	haADDRESS	; first, dispose handle
+	ora	haADDRESS+2	; if it exists
+	beq	makeHANDLE_1
+
+	PushLong	haADDRESS
+	_DisposeHandle
+	
+	stz	haADDRESS
+	stz	haADDRESS+2
+
+makeHANDLE_1	PushWord	myID	; then ask for memory
 	PushWord	#%11000000_00001100	; blocked, fixed, no special memory, page aligned
 	PushLong	#0
 	_NewHandle
@@ -605,27 +667,29 @@ makeHANDLE	pha
 	stx	haADDRESS+2
 	rts
 
-make64KB       pha
-               pha
-               PushLong  #$010000
-               PushWord  myID
-               PushWord  #%11000000_00011100
-               PushLong  #0
-               _NewHandle
-               phd
-               tsc
-               tcd
-               lda       [3]
-               sta       ptrBUFFER
-               ldy       #2
-               lda       [3],y
-               sta       ptrBUFFER+2
-               pld
-               ply
-               sty       haBUFFER
-               plx
-               stx       haBUFFER+2
-               rts
+*---------------
+
+make64KB	pha
+	pha
+	PushLong	#$010000
+	PushWord	myID
+	PushWord	#%11000000_00011100
+	PushLong	#0
+	_NewHandle
+	phd
+	tsc
+	tcd
+	lda	[3]
+	sta	ptrBUFFER
+	ldy	#2
+	lda	[3],y
+	sta	ptrBUFFER+2
+	pld
+	ply
+	sty	haBUFFER
+	plx
+	stx	haBUFFER+2
+	rts
 
 *----------------------------------------
 * FENETRES
@@ -652,26 +716,28 @@ pntHANDLE      ds        4
 
 *----------------------- Memory manager
 
-appID          ds        2
-myID           ds        2
-myDP           ds        2
-saveDP         ds        2
+appID	ds	2
+myID	ds	2
+myDP	ds	2
+saveDP	ds	2
 
-SStopREC       ds        4
+SStopREC	ds	4
 
-ptrMEM         ds        4
-haMEM          ds        4
+ptrMEM	ds	4
+haMEM	ds	4
 
-ptrBUFFER      ds        4
-haBUFFER       ds        4
+ptrBUFFER	ds	4	; where 64K is available
+haBUFFER	ds	4
 
-ptrADDRESS     ds        4
-haADDRESS      ds        4
+ptrADDRESS	ds	4	; where the Mac app is loaded
+haADDRESS	ds	4
 
-fgLOAD         ds        2
-fgSAVE         ds        2
+haRESOURCE	ds	4	; where a resource to write is located
 
-temp           ds        2
+fgLOAD	ds	2
+fgSAVE	ds	2
+
+temp	ds	2
 
 *----------------------- Tool locator
 

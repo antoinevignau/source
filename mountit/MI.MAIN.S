@@ -14,23 +14,26 @@
 *   Really support .PO/.2mg of any size (in RAM)
 *
 * v1.7 - AV 202612
-*   Check pathname length (512 max)
-*
-*   Mount/Unmount images through the IPC (HT Chris Vavruska)
-*   Talk to BrutalDeluxe~MountIt~ and say
+*   1. Check pathname length (512 max)
+*   2. Increase of pathname length from 256 to 512
+*   3. Support of srqGoAway b/c of...
+*   4. Mount/Unmount images through the IPC (HT Chris Vavruska)
+*     Talk to BrutalDeluxe~MountIt~ and say
 *
 *     mountImage ($BD01)
-*       dataIn +0 word parameter count (1 or 2)
-*              +2 long pointer to class-one pathname
-*              +6 word open mode (0: as-is, 1: read-only, 2: read-write)
-*       dataOut buffer is not used
-*       result is either OK ($8000) or not OK ($0000)
+*       dataIn  +0 word parameter count (1 or 2)
+*               +2 long pointer to class-one pathname
+*               +6 word open mode (0: as-is, 1: read-only, 2: read-write)
+*       dataOut +0 word recvCount
+*               +2 word result ($0000: OK, $FFFF: NOT OK)
+*       result is either OK ($8000) or NOT OK ($0000)
 *
 *     unmountImage ($BD02)
-*       dataIn +0 word parameter count (1 or 2)
-*              +2 long pointer to class-one pathname
-*              +6 word update mode (0: update, 1: don't update)
-*       dataOut buffer is not used
+*       dataIn  +0 word parameter count (1 or 2)
+*               +2 long pointer to class-one pathname
+*               +6 word update mode (0: update, 1: don't update)
+*       dataOut +0 word recvCount
+*               +2 word result ($0000: OK, $FFFF: NOT OK)
 *       result is either OK ($8000) or not OK ($0000)       
 *
 
@@ -224,24 +227,21 @@ doOPEN_ALT	stal	proOPEN+6
 	phk
 	plb
 
+	stz	theERR	; consider we're good
+
 	phd                             ; save and set the DP
 	lda	myDP
 	tcd
 
 	jsr	handleFILE
-	php		; v1.4
+	bcc	doOPEN2
+	dec	theERR
 
-	jsl	proDOS
+doOPEN2	jsl	proDOS
 	dw	$202c
 	adrl	proDINFO
 
-	plp		; v1.4
-	pld		; restore and exit
-	plb
-
-	bcc	doOPEN2	; v1.4
-	brl	myREQUESTko
-doOPEN2	brl	myREQUESTok
+	brl	doUNMOUNT2	; update and exit
 
 *--------------------------------------
 * MOUNT DISK IMAGE ($BD01) CALL
@@ -301,17 +301,33 @@ doUNMOUNT1	ldy	#2
 	lda	myDP
 	tcd
 
+	stz	theERR	; consider it'll be good
+
 	sty	Arrivee+2	; set pathname pointer
 	stx	Arrivee
 
 	jsr	unmountME
+	bcc	doUNMOUNT2
+	dec	theERR	; from FALSE to TRUE
 
-	pld		; restore and exit
+*--- Also called by doMOUNT at exit time
+
+doUNMOUNT2	pld		; restore and exit
 	plb
 
-	bcc	doUNMOUNT2	; v1.4
-	brl	myREQUESTko
-doUNMOUNT2	brl	myREQUESTok
+	lda	dataOut	; is dataOut present?
+	ora	dataOut+2
+	beq	doUNMOUNT3
+
+	lda	[dataOut]	; increment recvCount
+	inc
+	sta	[dataOut]
+
+	ldal	theERR	; return error message
+	ldy	#2
+	sta	[dataOut],y
+
+doUNMOUNT3	brl	myREQUESTok
 
 *--------------------------------------
 
@@ -394,6 +410,7 @@ removeME_1	ply
 	plx		; and make our DIB available
 	stz	|ihaFILE+2,x
 	stz	|ihaFILE,x
+	clc
 	rts
 
 *--------------------------------------
@@ -1079,6 +1096,9 @@ theINDEX	ds	2	; a simple index
 
 thePARM	ds	2	; mountImage: 0, 1, 2
 			; unmountImage: 0,1
+
+theERR	ds	2	; FALSE is all went well
+			; TRUE if error
 
 *---
 

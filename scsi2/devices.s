@@ -174,8 +174,13 @@ doUNMOUNT	PushWord	#unmountImage
 	PushWord	#$8001
 	PushLong	#myBRUTAL
 	PushLong	#dataInUnmount
-	PushLong	#0	; dataOut
+	PushLong	#dataOutUnmount
 	_SendRequest
+	
+	lda	dataOutUnmount
+	stal	$308
+	lda	dataOutUnmount+2
+	stal	$30a
 	jmp	mainMENU
 
 *---
@@ -184,8 +189,13 @@ doMOUNT_HOP	PushWord	#mountImage
 	PushWord	#$8001
 	PushLong	#myBRUTAL
 	PushLong	#dataInMount
-	PushLong	#0	; dataOut
+	PushLong	#dataOutMount
 	_SendRequest
+
+	lda	dataOutMount
+	stal	$300
+	lda	dataOutMount+2
+	stal	$302
 	jmp	mainMENU
 
 *---
@@ -197,9 +207,15 @@ dataInMount	dw	2	; +0: word pCount
 	adrl	pGENESYS	; +2: long pointer to pathname
 	dw	noChange	; +6: word read/write mode defined by file access
 
+dataOutMount	dw	117	; +0: recvCount
+	ds	2	; +2: result code
+
 dataInUnmount	dw	2	; +0: word pCount
 	adrl	pGENESYS	; +2: long pointer to pathname
 	dw	noChange	; +6: word read/write mode defined by file access
+
+dataOutUnmount	dw	117	; +0: recvCount
+	ds	2	; +2: result code
 
 *----------------------------
 * POLL DEVICES

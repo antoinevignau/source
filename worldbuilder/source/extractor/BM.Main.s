@@ -55,6 +55,8 @@ rASND	=	$BD05
 rATXT	=	$BD06
 rGCOD	=	$BD07
 rVERS	=	$BD08
+
+rResName	=	$8014
 rPatternList	=	$802F
 
 loadSTR	=	$0001

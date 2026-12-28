@@ -158,8 +158,8 @@ af_5	lda	ptrADDRESS	; set pointers
 *--- We can create our IIgs application
 
 af_6	PushLong	#$DB07
-	PushLong	#$00B3
-	PushLong	#$00C3
+	PushWord	#$00B3
+	PushWord	#$00C3
 	PushLong	#pAPPLICATION
 	_CreateResourceFile
 	bcc	af_7
@@ -406,6 +406,10 @@ showINFO_1	jsr	getREFERENCELIST
 	lda	J
 	jsr	hexIT
 
+*--- Create rResName
+
+	jsr	createRESNAME
+
 *--- Print details of all resources of curent type
 
 	@LOG_C	#strREFLIST
@@ -446,15 +450,19 @@ showINFO_1	jsr	getREFERENCELIST
 	@LOG_P	#strSPACE	; print the resource name
 	jsr	getRESOURCENAMEPOINTER
 	bcs	showINFO_2	; it does not exist
-	jsr	doLOG_P	; it exists	// TO DO: ADD RESOURCE NAMES //
-	
-showINFO_2	lda	resourceTYPE
+	jsr	doLOG_P	; it exists
+	jsr	saveRESNAME	; save named resource
+
+showINFO_2	lda	resourceTYPE	; check which handler to use
 	cmp	#rPatternList
 	bne	showINFO_3
 	
-	jsr	convertPATTERNS
+	jsr	convertPATTERNS	; the specific rPatternList or...
+	bra	showINFO_4
+
+showINFO_3	jsr	prepareRESOURCE	; ...the standard one
 	
-showINFO_3	inc	I	; next entry, please
+showINFO_4	inc	I	; next entry, please
 	lda	I
 	cmp	J
 	bcc	]lp
@@ -467,6 +475,74 @@ showINFO_3	inc	I	; next entry, please
 *----------------------------------------
 
 *-------------------------------
+* CREATE NAMED RESOURCE
+*-------------------------------
+
+createRESNAME	ldx	#0	; we must create it, the toolbox does not
+	ldy	#sizeNRDATA
+	jsr	resHANDLE	; create the handle
+	
+	PushLong	#defaultNRDATA	; copy default data
+	PushLong	haRESOURCE	; to the handle
+	PushLong	#sizeNRDATA	; 6 bytes...
+	_PtrToHand
+	
+	PushLong	haRESOURCE	; save the resource
+	PushWord	#rAttributes
+	PushWord	#rResName
+	PushWord	#1	; ID is $0001.type
+	PushWord	resourceTYPE
+	_AddResource
+	rts
+
+*---
+
+sizeNRDATA	=	6
+defaultNRDATA	dw	$0001
+	ds	4
+	
+*-------------------------------
+* SAVE A NAMED RESOURCE
+*-------------------------------
+
+saveRESNAME	RTS
+
+	lda	resourceID	; check ID = 0
+	ora	resourceID+2
+	bne	saveRESNAME_1
+	
+	inc	resourceID	; now ID = 1
+
+saveRESNAME_1	PushWord	resourceTYPE
+	PushLong	resourceID
+	pei	dpRESOURCENAME+2
+	pei	dpRESOURCENAME
+	_RMSetResourceName
+	rts
+
+*-------------------------------
+* PREPARE IIGS RESOURCE
+*-------------------------------
+
+prepareRESOURCE
+	lda	dpRESOURCE	; push pointer to resource data
+	clc
+	adc	#iRES_DATA
+	tay
+	lda	dpRESOURCE+2
+	adc	#0
+	pha
+	phy
+	
+	ldx	resourceLENGTH+2
+	ldy	resourceLENGTH
+	jsr	resHANDLE	; create the handle
+
+	PushLong	haRESOURCE	; move the data to the handle
+	PushLong	resourceLENGTH
+	_PtrToHand		; and jump below...
+	
+*-------------------------------
 * SAVE IIGS RESOURCE
 *-------------------------------
 
@@ -478,7 +554,7 @@ saveRESOURCE	lda	resourceID	; check ID = 0
 
 saveRESOURCE_1	PushLong	haRESOURCE	; save resource
 	PushWord	#rAttributes
-	PushWord	#rPatternList
+	PushWord	resourceTYPE
 	PushLong	resourceID
 	_AddResource
 	rts
@@ -777,12 +853,12 @@ convertPATTERNS
 *--- Convertit tous les motifs
 
 	lda	#1
-	sta	I
+	sta	K
 
 ]lp	jsr	convertPATTERN	; convert one pattern
 	
-	inc	I	; next pattern
-	lda	I
+	inc	K	; next pattern
+	lda	K
 	cmp	patternCOUNT
 	bcc	]lp
 	beq	]lp
@@ -826,7 +902,7 @@ convertPATTERN	ldy	#0	; get input
 	bcc	]lp
 
 	ldx	#0	; clear output
-	stz	patternIIGS,x
+]lp	stz	patternIIGS,x
 	inx
 	inx
 	cpx	#32
@@ -835,8 +911,7 @@ convertPATTERN	ldy	#0	; get input
 	ldx	#0	; source index 0..7
 	txy		; destination index 0..31
 	sep	#$30
-	lda	patternMAC,x
-	jsr	convertBYTE
+]lp	jsr	convertBYTE
 	inx
 	cpx	#8
 	bcc	]lp
@@ -849,6 +924,14 @@ convertPATTERN	ldy	#0	; get input
 	iny
 	cpy	#32
 	bcc	]lp
+
+	lda	Debut	; next source address
+	clc
+	adc	#8
+	sta	Debut
+	lda	Debut+2
+	adc	#0
+	sta	Debut+2
 	
 	lda	Arrivee	; next destination address
 	clc

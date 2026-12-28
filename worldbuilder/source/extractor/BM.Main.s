@@ -61,6 +61,25 @@ dpDATA	=	dpMAC+4	; pointer to resource data
 dpMAP	=	dpDATA+4	; pointer to resource map
 dpTYPELIST	=	dpMAP+4	; pointer to resource type list
 dpNAMELIST	=	dpTYPELIST+4	; pointer to resource name list
+dpREFERENCELIST	=	dpNAMELIST+4	; pointer to reference list for resource type
+dpRESOURCEENTRY	=	dpREFERENCELIST+4 ; pointer to a resource entry
+
+iRT_NAME	=	0	; 4 RT = Resource Type
+iRT_COUNT	=	iRT_NAME+4	; 2
+iRT_OFFSET	=	iRT_COUNT+2	; 2
+iRT_SIZE	=	8
+
+iRE_ID	=	0	; 2 RE = Resource Entry
+iRE_OFFNAME	=	iRE_ID+2	; 2
+iRE_ATTR	=	iRE_OFFNAME+2	; 1
+iRE_OFFDATA	=	iRE_ATTR+1	; 3
+iRE_HANDLE	=	iRE_OFFDATA+3	; 4
+iRE_SIZE	=	12
+
+I	=	$80
+J	=	J+2
+K	=	K+2
+L	=	L+2
 
 proDOS	=	$e100a8
 GSOS	=	$e100a8

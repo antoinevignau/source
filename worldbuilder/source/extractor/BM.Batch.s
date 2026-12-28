@@ -222,6 +222,9 @@ af_6	ldy	#2
 
 	@LOG_C	#strHTYPELIST
 
+	lda	nbTYPES	; mon index
+	sta	I
+	
 	lda	dpTYPELIST	; type list begins at +2
 	clc
 	adc	#2
@@ -237,7 +240,7 @@ af_6	ldy	#2
 	jsr	doLOG_UNF
 
 	@LOG_P	#strSPACE	; print number of resources of this type
-	ldy	#4
+	ldy	#iRT_COUNT
 	lda	[dpTYPELIST],y
 	xba
 	inc
@@ -245,7 +248,7 @@ af_6	ldy	#2
 	@LOG_C	#strHEX
 
 	@LOG_P	#strSPACE	; print offset from beginning of resource type
-	ldy	#6	; list to reference list for this type
+	ldy	#iRT_OFFSET	; list to reference list for this type
 	lda	[dpTYPELIST],y
 	xba
 	jsr	hexIT
@@ -253,17 +256,14 @@ af_6	ldy	#2
 
 	lda	dpTYPELIST	; next entry
 	clc
-	adc	#8
+	adc	#iRT_SIZE
 	sta	dpTYPELIST
 	lda	dpTYPELIST+2
 	adc	#0
 	sta	dpTYPELIST+2
 	
-	dec	nbTYPES	; next type
+	dec	I	; next type
 	bne	]lp	; loop
-
-	lda	nbTYPES_SAVE	; restore default value
-	sta	nbTYPES
 
 *--- Print resource name list
 
@@ -291,9 +291,6 @@ af_6	ldy	#2
 	cmp	ptrEOF
 	bcc	]lp
 	
-	lda	nbTYPES_SAVE	; restore default value
-	sta	nbTYPES
-
 *--- The end!
 
 	@LOG_C	#strDONE
@@ -317,6 +314,101 @@ hexIT	pha
 
 strHEX	ds	5	; 4 + trailing 0
 
+*-------------------------------
+* FIND RESOURCE TYPE
+*-------------------------------
+* In:
+*  X/Y: pointer to resource type string
+* Out:
+*  Carry: clear if resource type found
+*
+*         set if resource type not found
+*  dpTYPELIST points to resource type list item
+
+findRESOURCETYPE
+	sty	Debut	; resource string to search for
+	stx	Debut+2
+
+	lda	nbTYPES	; mon index
+	sta	I
+
+	lda	ptrTYPELIST	; set pointer to resource type list
+	clc
+	adc	#2
+	sta	dpTYPELIST
+	lda	ptrTYPELIST+2
+	adc	#0
+	sta	dpTYPELIST+2
+	
+]lp	ldy	#iRT_NAME	; useless but more readable
+	lda	[Debut],y
+	cmp	[dpTYPELIST],y
+	bne	frt_next
+	ldy	#2
+	lda	[Debut],y
+	cmp	[dpTYPELIST],y
+	beq	frt_found	; name is found
+
+frt_next	lda	dpTYPELIST	; next entry
+	clc
+	adc	#iRT_SIZE
+	sta	dpTYPELIST
+	lda	dpTYPELIST+2
+	adc	#0
+	sta	dpTYPELIST+2
+
+	dec	I
+	bne	]lp
+
+	sec
+	rts
+
+frt_found	clc
+	rts
+
+*-------------------------------
+* GET RESOURCE TYPE COUNT
+*-------------------------------
+* In:
+* Out:
+*  A: number of resource types
+
+getRESOURCETYPECOUNT
+	ldy	#iRT_COUNT
+	lda	[dpTYPELIST],y
+	xba
+	inc
+	rts
+
+*-------------------------------
+* GET RESOURCE TYPE REFERENCE LIST
+*-------------------------------
+* In:
+* Out:
+*  X/Y: pointer to reference list for current type
+
+getRESOURCETYPEREFERENCELIST
+	ldy	#iRT_OFFSET
+	lda	[dpTYPELIST],y
+	xba
+	clc
+	adc	ptrTYPELIST
+	tax
+	lda	#0
+	adc	ptrTYPELIST+2
+	tay
+	rts
+
+*------------------------------
+* GET RESOURCE ENTRY POINTER
+*------------------------------
+* In:
+*  A: resource entry to get (1..N)
+* Out:
+*  X/Y: pointer to resource entry
+
+getRESOURCEENTRYPOINTER
+	
 *----------------------------------------
 * Entry point for SAVE LOG
 *----------------------------------------

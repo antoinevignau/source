@@ -57,23 +57,74 @@ dcTEST          =         $1A44
 * Entry point for OPEN FILE
 *----------------------------------------
 
-newOPEN	PushWord	#120
+newOPEN	PushWord	#120	; get Mac app
 	PushWord	#43
 	PushWord	#refIsResource
 	PushLong	#loadSTR
 	PushLong	#0
 	PushLong	#0	; fileLIST
-	PushLong	#replyPTR
+	PushLong	#replyMAC
 	_SFGetFile2
 	
-	lda	replyPTR
+	lda	replyMAC
 	bne	newOPEN1
 	rts
 
-newOPEN1	jsr	meLOG
-	jsr	analyzeFILE
+newOPEN1	PushWord	#160	; set IIgs appname
+	PushWord	#40
+	PushWord	#refIsResource
+	PushLong	#saveSTR
+	PushWord	#0
+	PushLong	#sAPPLICATION
+	PushLong	#replyAPP
+	_SFPutFile2
+
+	lda	replyAPP
+	bne	newOPEN2
 	rts
 
+newOPEN2	jsr	meLOG	; create log file
+	jsr	analyzeFILE	; convert file
+	jsr	newLOG	; save log file
+	rts
+
+*--- Data
+
+replyMAC	ds	2	; good
+	ds	2	; fileType
+	ds	4	; auxType
+	ds	2	; nameRefDesc
+	adrl	macPTR	; nameRef
+	ds	2	; pathRefDesc
+	adrl	macpathPTR	; pathRef
+
+macPTR	dw	512
+macPTR1	ds	510
+
+macpathPTR	dw	512
+macpathPTR1	ds	510
+
+*---
+
+replyAPP	ds	2	; good
+	ds	2	; fileType
+	ds	4	; auxType
+	ds	2	; nameRefDesc
+	adrl	appPTR	; nameRef
+	ds	2	; pathRefDesc
+	adrl	apppathPTR	; pathRef
+
+appPTR	dw	512
+appPTR1	ds	510
+
+apppathPTR	dw	512
+apppathPTR1	ds	510
+
+*---
+
+appDESTROY	dw	1
+	adrl	apppathPTR1
+	
 *----------------------------------------
 * Analyze file
 *----------------------------------------
@@ -110,9 +161,9 @@ af_3	lda	macOPEN+2	; set file ID
 	sta	macREAD+2
 	sta	macCLOSE+2
 
-	ldx	ptrADDRESS+2	; set data buffer
-	ldy	ptrADDRESS
+	ldy	ptrADDRESS	; set data buffer
 	sty	macREAD+4
+	ldx	ptrADDRESS+2
 	stx	macREAD+6
 
 	jsl	GSOS	; read resource fork
@@ -157,10 +208,14 @@ af_5	lda	ptrADDRESS	; set pointers
 
 *--- We can create our IIgs application
 
-af_6	PushLong	#$DB07
+af_6	jsl	GSOS	; try to delete it!
+	dw	$2002
+	adrl	appDESTROY
+	
+	PushLong	#$DB07
 	PushWord	#$00B3
 	PushWord	#$00C3
-	PushLong	#pAPPLICATION
+	PushLong	#apppathPTR1
 	_CreateResourceFile
 	bcc	af_7
 
@@ -170,7 +225,7 @@ af_6	PushLong	#$DB07
 af_7	pha		; space
 	PushWord	#0	; openAccess (use value from above, ie. R/W)
 	PushLong	#0	; resourceMapPtr
-	PushLong	#pAPPLICATION	; path to application
+	PushLong	#apppathPTR1	; path to application
 	_OpenResourceFile
 	pla
 	bcc	af_8
@@ -324,16 +379,16 @@ af_8	sta	fileID	; ID of open resource file
 	@LOG_C	#strRESNAME
 	jsr	createRESNAMES
 
-	PushWord	fileID
-	_CloseResourceFile
-
-	pha		; space
-	PushWord	#0	; openAccess (use value from above, ie. R/W)
-	PushLong	#0	; resourceMapPtr
-	PushLong	#pAPPLICATION	; path to application
-	_OpenResourceFile
-	pla
-	sta	fileID
+*	PushWord	fileID
+*	_CloseResourceFile
+*
+*	pha		; space
+*	PushWord	#0	; openAccess (use value from above, ie. R/W)
+*	PushLong	#0	; resourceMapPtr
+*	PushLong	#apppathPTR1	; path to application
+*	_OpenResourceFile
+*	pla
+*	sta	fileID
 	
 *--- Ask information for each type of resources of the engine
 
@@ -438,6 +493,7 @@ showINFO_1	jsr	getREFERENCELIST
 	lda	[dpRESOURCEENTRY],y
 	xba
 	sta	resourceID
+	stz	resourceID+2	; force 0
 	jsr	hexIT
 
 	@LOG_P	#strSPACE	; print the resource address
@@ -465,14 +521,7 @@ showINFO_1	jsr	getREFERENCELIST
 	jsr	doLOG_P	; resource name exists
 	jsr	saveRESNAME	; save named resource
 
-showINFO_2	lda	resourceTYPE	; check which handler to use
-	cmp	#rPatternList
-	bne	showINFO_3
-	
-	jsr	convertPATTERNS	; the specific rPatternList or...
-	bra	showINFO_4
-
-showINFO_3	jsr	prepareRESOURCE	; ...the standard one
+showINFO_2	jsr	prepareRESOURCE	; ...the standard one
 	
 showINFO_4	inc	I	; next entry, please
 	lda	I
@@ -559,7 +608,7 @@ saveRESNAME	lda	resourceID	; check ID = 0
 	ora	resourceID+2
 	bne	saveRESNAME_1
 	
-	inc	resourceID	; now ID = 1
+	inc	resourceID+2	; now ID = +$10000
 
 saveRESNAME_1
 
@@ -582,8 +631,8 @@ saveRESNAME_1
 	sty	haNAME
 	plx
 	stx	haNAME+2
-	bcc	saveRESNAME_2
-	rts		; too bad!
+*	bcc	saveRESNAME_2
+*	rts		; too bad!
 	
 * 2. Get its size
 
@@ -721,8 +770,14 @@ newsizeNAME	ds	4	; new size of handle
 * PREPARE IIGS RESOURCE
 *-------------------------------
 
-prepareRESOURCE
-	lda	dpRESOURCE	; push pointer to resource data
+prepareRESOURCE	lda	resourceTYPE	; check which handler to use
+	cmp	#rPatternList
+	bne	pr_1
+	
+	jsr	convertPATTERNS	; the specific rPatternList or...
+	rts
+
+pr_1	lda	dpRESOURCE	; push pointer to resource data
 	clc
 	adc	#iRES_DATA
 	tay
@@ -747,7 +802,7 @@ saveRESOURCE	lda	resourceID	; check ID = 0
 	ora	resourceID+2
 	bne	saveRESOURCE_1
 	
-	inc	resourceID	; now ID = 1
+	inc	resourceID+2	; now ID = +$10000
 
 saveRESOURCE_1	PushLong	haRESOURCE	; save resource
 	PushWord	#rAttributes
@@ -1218,11 +1273,12 @@ nbTYPES_SAVE	ds	2	; backup value
 * GS/OS DATA
 *----------------------------------------
 
-sLOG	strl	'Logfile.txt'	; default logfile name
+sLOG	strl	'Logfile'	; default logfile name
+sAPPLICATION	strl	'Application'	; default application name
 
 macOPEN	dw	15	; pcount
 	ds	2	; ref_num
-	adrl	pathPTR1	; pathname
+	adrl	macpathPTR1	; pathname
 	ds	2	; request_access
 	dw	1	; resource_num ***
 	ds	2	; access
@@ -1261,22 +1317,10 @@ strGCOD	asc	'GCOD'	; Global code		$BD07
 strPATT	asc	'PAT#'	; Pattern (to rewrite)	$802F rPatternList (from 8 bytes to 32 bytes)
 strVERS	asc	'VERS'	; Game version		$BD08
 
-* Type and ID of $0000 is invalid on the IIgs
-* CreateResourceFile
-* OpenResourceFile
-* AddResource
-* RMSetResourceName(rType:word, rID:word, namePtr: @pString)
-* AddResource
-* CloseResourceFile
-
 resourceTYPE	ds	2	; requested IIgs resource type
 resourceID	ds	4	; where we temporary store the resource ID
 resourceLENGTH	ds	4	; length of resource
 fileID	ds	2	; ID of open resource file
-curFILE	ds	2	; ID of current resource file
-curDEPTH	ds	2	; depth of curent resource file
-
-pAPPLICATION	strl	'8/Application'
 
 *----------------------------------------
 * TEXT DATA

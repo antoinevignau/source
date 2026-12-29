@@ -69,6 +69,7 @@ iptrDISK	=	extdib+$0a	; pointer to the real disk image data
 iblockCOUNT	=	extdib+$0e	; number of blocks of that image
 iblockSIZE	=	extdib+$12	; size of a block
 iptrGSOS	=	extdib+$14	; pointer to the GS/OS disk image pathname
+ipathGSOS	=	extdib+$18
 
 *
 * GS/OS DP

@@ -124,14 +124,23 @@ mainMENU        PushLong  #strMAINMENU
 	cmp	#"q"
 	beq	doQUIT
 	cmp	#"1"
-	beq	setALL
-	cmp	#"2"
-	beq	setBLOCK
-	cmp	#"3"
-	beq	doMOUNT
-	cmp	#"4"
-	beq	doUNMOUNT
+	bne	mainMENU_1
+	brl	setALL
+mainMENU_1	cmp	#"2"
+	bne	mainMENU_2
+	brl	setBLOCK
+mainMENU_2	cmp	#"3"
+	bne	mainMENU_3
+	brl	doMOUNT
+mainMENU_3	cmp	#"4"
+	bne	mainMENU_4
+	brl	doUNMOUNT
+mainMENU_4	cmp	#"5"
+	bne	mainMENU_5
+	brl	doMOUNT_WRONG
+mainMENU_5	cmp	#"6"
 	bne	mainMENU
+	brl	doUNMOUNT_WRONG
 
 *----------------------------
 * QUIT PROGRAM
@@ -168,7 +177,17 @@ showALL	sta	devMASK
 	jsr	waitFORKEY
 	jmp	mainMENU
 
-doMOUNT	bra	doMOUNT_HOP
+*-------------------------------
+* MOUNT/UNMOUNT OK
+*-------------------------------
+
+doUNMOUNT_WRONG	PushWord	#unmountImage
+	PushWord	#$8001
+	PushLong	#myBRUTAL
+	PushLong	#dataInUnmount2
+	PushLong	#dataOutUnmount
+	_SendRequest
+	bra	doUNMOUNT_1
 
 doUNMOUNT	PushWord	#unmountImage
 	PushWord	#$8001
@@ -176,35 +195,72 @@ doUNMOUNT	PushWord	#unmountImage
 	PushLong	#dataInUnmount
 	PushLong	#dataOutUnmount
 	_SendRequest
-	
-	lda	dataOutUnmount
-	stal	$308
-	lda	dataOutUnmount+2
-	stal	$30a
+
+doUNMOUNT_1	lda	dataOutUnmount
+                pha                      ; from a word to a string
+                pha                      
+                pha                      
+                _HexIt                   
+                PullLong	strRECVCOUNT
+
+                lda	dataOutUnmount+2
+                pha                      ; from a word to a string
+                pha                      
+                pha                      
+                _HexIt                   
+                PullLong	strRESULT
+
+                PushLong	#strDATAOUT
+                _WriteCString                 
 	jmp	mainMENU
 
 *---
 
-doMOUNT_HOP	PushWord	#mountImage
+doMOUNT_WRONG	PushWord	#mountImage
+	PushWord	#$8001
+	PushLong	#myBRUTAL
+	PushLong	#dataInMount2
+	PushLong	#dataOutMount
+	_SendRequest
+	bra	doMOUNT_1
+	
+doMOUNT	PushWord	#mountImage
 	PushWord	#$8001
 	PushLong	#myBRUTAL
 	PushLong	#dataInMount
 	PushLong	#dataOutMount
 	_SendRequest
 
-	lda	dataOutMount
-	stal	$300
-	lda	dataOutMount+2
-	stal	$302
-	jmp	mainMENU
+doMOUNT_1	lda	dataOutMount
+                pha                      ; from a word to a string
+                pha                      
+                pha                      
+                _HexIt                   
+                PullLong	strRECVCOUNT2
 
+                lda	dataOutMount+2
+                pha                      ; from a word to a string
+                pha                      
+                pha                      
+                _HexIt                   
+                PullLong	strRESULT2
+
+                PushLong	#strDATAOUT2
+                _WriteCString
+	jmp	mainMENU
+	
 *---
 
 myBRUTAL	str	'BrutalDeluxe~MountIt~'
 pGENESYS	strl	'/Projects/MountIt/Genesys.2mg'
+pWRONGPATH	strl	'/Projects/Somewhere.2mg'
 
 dataInMount	dw	2	; +0: word pCount
 	adrl	pGENESYS	; +2: long pointer to pathname
+	dw	noChange	; +6: word read/write mode defined by file access
+
+dataInMount2	dw	2	; +0: word pCount
+	adrl	pWRONGPATH	; +2: long pointer to pathname
 	dw	noChange	; +6: word read/write mode defined by file access
 
 dataOutMount	dw	117	; +0: recvCount
@@ -212,6 +268,10 @@ dataOutMount	dw	117	; +0: recvCount
 
 dataInUnmount	dw	2	; +0: word pCount
 	adrl	pGENESYS	; +2: long pointer to pathname
+	dw	noChange	; +6: word read/write mode defined by file access
+
+dataInUnmount2	dw	2	; +0: word pCount
+	adrl	pWRONGPATH	; +2: long pointer to pathname
 	dw	noChange	; +6: word read/write mode defined by file access
 
 dataOutUnmount	dw	117	; +0: recvCount
@@ -329,6 +389,14 @@ strDEV          asc	'$'
 strDEVID        asc	'0000 - '00    
 strSEPARATOR	asc	' - '00
 
+strDATAOUT	asc	'dataOut: recvCount $'
+strRECVCOUNT	asc	'0000 - MountIt result $'
+strRESULT	asc	'0000'0d00
+
+strDATAOUT2	asc	'dataOut: recvCount $'
+strRECVCOUNT2	asc	'0000 - MountIt result $'
+strRESULT2	asc	'0000'0d00
+
 *----------------------------
 * TEXT ROUTINES
 *----------------------------
@@ -363,6 +431,8 @@ strMAINMENU	asc	0d'Show devices'0d
 	asc	' 2. Show block devices only'0d
 	asc	' 3. Mount Genesys.2mg disk image'0d
 	asc	' 4. Unmount Genesys.2mg disk image'0d
+	asc	' 5. Mount fake disk image'0d
+	asc	' 6. Unmount fake disk image'0d
 	asc	' Q. Quit'0d00
 
 *--- GS/OS

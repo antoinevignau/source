@@ -22,7 +22,7 @@
 *
 *     mountImage ($BD01)
 *       dataIn  +0 word parameter count (1 or 2)
-*               +2 long pointer to class-one pathname
+*               +2 long pointer to class-one pathname of the disk image to mount
 *               +6 word open mode (0: as-is, 1: read-only, 2: read-write)
 *       dataOut +0 word recvCount
 *               +2 word MountIt result ($0000: OK, $FFFF: NOT OK)
@@ -30,7 +30,7 @@
 *
 *     unmountImage ($BD02)
 *       dataIn  +0 word parameter count (1 or 2)
-*               +2 long pointer to class-one pathname
+*               +2 long pointer to the same class-one pathname used for mountImage
 *               +6 word update mode (0: update, 1: don't update)
 *       dataOut +0 word recvCount
 *               +2 word MountIt result ($0000: OK, $FFFF: NOT OK)

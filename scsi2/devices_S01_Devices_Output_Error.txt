@@ -1,0 +1,683 @@
+------+---------------------+-------------+----+---------+------+-----------------------+-------------------------------------------------------------------
+ Line | # File         Line | Line Type   | MX |  Reloc  | Size | Address   Object Code |  Source Code                                                      
+------+---------------------+-------------+----+---------+------+-----------------------+-------------------------------------------------------------------
+    1 |  1 devices.s      1 | Comment     | 11 |         |   -1 | 00/FFFF               | *
+    2 |  1 devices.s      2 | Comment     | 11 |         |   -1 | 00/FFFF               | * Devices
+    3 |  1 devices.s      3 | Comment     | 11 |         |   -1 | 00/FFFF               | * Show all connected devices
+    4 |  1 devices.s      4 | Comment     | 11 |         |   -1 | 00/FFFF               | *
+    5 |  1 devices.s      5 | Comment     | 11 |         |   -1 | 00/FFFF               | * (c) 2023, Brutal Deluxe Software
+    6 |  1 devices.s      6 | Comment     | 11 |         |   -1 | 00/FFFF               | * Visit brutaldeluxe.fr
+    7 |  1 devices.s      7 | Comment     | 11 |         |   -1 | 00/FFFF               | *
+    8 |  1 devices.s      8 | Empty       | 11 |         |   -1 | 00/FFFF               |                                          
+    9 |  1 devices.s      9 | Directive   | 00 |         |   -1 | 00/FFFF               |                 mx        %00            
+   10 |  1 devices.s     10 | Directive   | 00 |         |   -1 | 00/FFFF               |                 rel                      
+   11 |  1 devices.s     11 | Directive   | 00 |         |   -1 | 00/FFFF               |                 lst       off            
+   12 |  1 devices.s     12 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+   13 |  1 devices.s     13 | Comment     | 00 |         |   -1 | 00/FFFF               | *----------
+   14 |  1 devices.s     14 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+   15 |  1 devices.s     15 | Directive   | 00 |         |   -1 | 00/FFFF               |                 use       4/Int.Macs     
+   16 |  1 devices.s     16 | Directive   | 00 |         |   -1 | 00/FFFF               |                 use       4/Locator.Macs 
+   17 |  1 devices.s     17 | Directive   | 00 |         |   -1 | 00/FFFF               |                 use       4/Mem.Macs     
+   18 |  1 devices.s     18 | Directive   | 00 |         |   -1 | 00/FFFF               |                 use       4/Misc.Macs    
+   19 |  1 devices.s     19 | Directive   | 00 |         |   -1 | 00/FFFF               |                 use       4/Text.Macs    
+   20 |  1 devices.s     20 | Directive   | 00 |         |   -1 | 00/FFFF               |                 use       4/Util.Macs    
+   21 |  1 devices.s     21 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+   22 |  1 devices.s     22 | Equivalence | 00 |         |   -1 | 00/FFFF               | Debut           =         $00            
+   23 |  1 devices.s     23 | Equivalence | 00 |         |   -1 | 00/FFFF               | GSOS            =         $e100a8        
+   24 |  1 devices.s     24 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+   25 |  1 devices.s     25 | Comment     | 00 |         |   -1 | 00/FFFF               | *---------- From MountIt
+   26 |  1 devices.s     26 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+   27 |  1 devices.s     27 | Equivalence | 00 |         |   -1 | 00/FFFF               | mountImage      =         $bd01          
+   28 |  1 devices.s     28 | Equivalence | 00 |         |   -1 | 00/FFFF               | unmountImage    =         $bd02          
+   29 |  1 devices.s     29 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+   30 |  1 devices.s     30 | Equivalence | 00 |         |   -1 | 00/FFFF               | noChange        =         $0000          ; use disk image file parms
+   31 |  1 devices.s     31 | Equivalence | 00 |         |   -1 | 00/FFFF               | readOnly        =         $0001          ; force read-only mode
+   32 |  1 devices.s     32 | Equivalence | 00 |         |   -1 | 00/FFFF               | readWrite       =         $0002          ; force read-write if possible
+   33 |  1 devices.s     33 | Equivalence | 00 |         |   -1 | 00/FFFF               | noUpdate        =         $0001          ; don't update image for unmountImage
+   34 |  1 devices.s     34 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+   35 |  1 devices.s     35 | Comment     | 00 |         |   -1 | 00/FFFF               | *----------
+   36 |  1 devices.s     36 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+   37 |  1 devices.s     37 | Equivalence | 00 |         |   -1 | 00/FFFF               | dcREMOVE        =         $0004          
+   38 |  1 devices.s     38 | Equivalence | 00 |         |   -1 | 00/FFFF               | dcONLINE        =         $0010          
+   39 |  1 devices.s     39 | Equivalence | 00 |         |   -1 | 00/FFFF               | dcBLOCKDEVICE   =         $0080          
+   40 |  1 devices.s     40 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+   41 |  1 devices.s     41 | Comment     | 00 |         |   -1 | 00/FFFF               | *----------
+   42 |  1 devices.s     42 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+   43 |  1 devices.s     43 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 phk                      
+   44 |  1 devices.s     44 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 plb                      
+   45 |  1 devices.s     45 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+   46 |  1 devices.s     46 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 tdc                      
+   47 |  1 devices.s     47 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 sta       myDP           
+   48 |  1 devices.s     48 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+   49 |  1 devices.s     49 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _TLStartUp                 
+    0 |  1 devices.s     49 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$201          ; load tool call #
+    0 |  1 devices.s     49 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+   50 |  1 devices.s     50 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 pha                      
+   51 |  1 devices.s     51 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _MMStartUp                 
+    0 |  1 devices.s     51 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$202          ; load tool call #
+    0 |  1 devices.s     51 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+   52 |  1 devices.s     52 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 pla                      
+   53 |  1 devices.s     53 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 sta       appID          
+   54 |  1 devices.s     54 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 ora       #$0100         
+   55 |  1 devices.s     55 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 sta       myID           
+   56 |  1 devices.s     56 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+   57 |  1 devices.s     57 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _MTStartUp                 
+    0 |  1 devices.s     57 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$203          ; load tool call #
+    0 |  1 devices.s     57 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+   58 |  1 devices.s     58 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _TextStartUp                 
+    0 |  1 devices.s     58 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$20C          ; load tool call #
+    0 |  1 devices.s     58 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+   59 |  1 devices.s     59 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _IMStartUp                 
+    0 |  1 devices.s     59 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$20B          ; load tool call #
+    0 |  1 devices.s     59 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+   60 |  1 devices.s     60 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+   61 |  1 devices.s     61 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 pha                      
+   62 |  1 devices.s     62 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 pha                      
+   63 |  1 devices.s     63 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushLong  #$010000       
+    0 |  1 devices.s     63 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #^#$010000     
+    0 |  1 devices.s     63 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #$010000       
+   64 |  1 devices.s     64 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushWord  myID           
+    0 |  1 devices.s     64 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDA       myID           
+    0 |  1 devices.s     64 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PHA                      
+   65 |  1 devices.s     65 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushWord  #%11000000_00011100
+    0 |  1 devices.s     65 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #%11000000_00011100
+   66 |  1 devices.s     66 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushLong  #0             
+    0 |  1 devices.s     66 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #^#0           
+    0 |  1 devices.s     66 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #0             
+   67 |  1 devices.s     67 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _NewHandle                 
+    0 |  1 devices.s     67 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$902          ; load tool call #
+    0 |  1 devices.s     67 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+   68 |  1 devices.s     68 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 phd                      
+   69 |  1 devices.s     69 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 tsc                      
+   70 |  1 devices.s     70 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 tcd                      
+   71 |  1 devices.s     71 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 lda       [3]            
+   72 |  1 devices.s     72 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 sta       ptrBUFFER      
+   73 |  1 devices.s     73 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 ldy       #2             
+   74 |  1 devices.s     74 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 lda       [3],y          
+   75 |  1 devices.s     75 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 sta       ptrBUFFER+2    
+   76 |  1 devices.s     76 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 pld                      
+   77 |  1 devices.s     77 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 ply                      
+   78 |  1 devices.s     78 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 sty       haBUFFER       
+   79 |  1 devices.s     79 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 plx                      
+   80 |  1 devices.s     80 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 stx       haBUFFER+2     
+   81 |  1 devices.s     81 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+   82 |  1 devices.s     82 | Comment     | 00 |         |   -1 | 00/FFFF               | *----------
+   83 |  1 devices.s     83 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+   84 |  1 devices.s     84 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushWord  #$00FF         
+    0 |  1 devices.s     84 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #$00FF         
+   85 |  1 devices.s     85 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushWord  #$0080         
+    0 |  1 devices.s     85 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #$0080         
+   86 |  1 devices.s     86 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _SetInGlobals                 
+    0 |  1 devices.s     86 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$90C          ; load tool call #
+    0 |  1 devices.s     86 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+   87 |  1 devices.s     87 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushWord  #$00FF         
+    0 |  1 devices.s     87 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #$00FF         
+   88 |  1 devices.s     88 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushWord  #$0080         
+    0 |  1 devices.s     88 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #$0080         
+   89 |  1 devices.s     89 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _SetOutGlobals                 
+    0 |  1 devices.s     89 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$A0C          ; load tool call #
+    0 |  1 devices.s     89 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+   90 |  1 devices.s     90 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushWord  #$00FF         
+    0 |  1 devices.s     90 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #$00FF         
+   91 |  1 devices.s     91 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushWord  #$0080         
+    0 |  1 devices.s     91 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #$0080         
+   92 |  1 devices.s     92 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _SetErrGlobals                 
+    0 |  1 devices.s     92 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$B0C          ; load tool call #
+    0 |  1 devices.s     92 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+   93 |  1 devices.s     93 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+   94 |  1 devices.s     94 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushWord  #0             
+    0 |  1 devices.s     94 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #0             
+   95 |  1 devices.s     95 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushLong  #3             
+    0 |  1 devices.s     95 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #^#3           
+    0 |  1 devices.s     95 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #3             
+   96 |  1 devices.s     96 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _SetInputDevice                 
+    0 |  1 devices.s     96 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$F0C          ; load tool call #
+    0 |  1 devices.s     96 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+   97 |  1 devices.s     97 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushWord  #0             
+    0 |  1 devices.s     97 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #0             
+   98 |  1 devices.s     98 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushLong  #3             
+    0 |  1 devices.s     98 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #^#3           
+    0 |  1 devices.s     98 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #3             
+   99 |  1 devices.s     99 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _SetOutputDevice                 
+    0 |  1 devices.s     99 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$100C         ; load tool call #
+    0 |  1 devices.s     99 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  100 |  1 devices.s    100 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushWord  #0             
+    0 |  1 devices.s    100 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #0             
+  101 |  1 devices.s    101 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushLong  #3             
+    0 |  1 devices.s    101 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #^#3           
+    0 |  1 devices.s    101 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #3             
+  102 |  1 devices.s    102 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _SetErrorDevice                 
+    0 |  1 devices.s    102 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$110C         ; load tool call #
+    0 |  1 devices.s    102 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  103 |  1 devices.s    103 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  104 |  1 devices.s    104 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushWord  #0             
+    0 |  1 devices.s    104 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #0             
+  105 |  1 devices.s    105 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _InitTextDev                 
+    0 |  1 devices.s    105 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$150C         ; load tool call #
+    0 |  1 devices.s    105 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  106 |  1 devices.s    106 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushWord  #1             
+    0 |  1 devices.s    106 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #1             
+  107 |  1 devices.s    107 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _InitTextDev                 
+    0 |  1 devices.s    107 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$150C         ; load tool call #
+    0 |  1 devices.s    107 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  108 |  1 devices.s    108 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushWord  #2             
+    0 |  1 devices.s    108 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #2             
+  109 |  1 devices.s    109 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _InitTextDev                 
+    0 |  1 devices.s    109 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$150C         ; load tool call #
+    0 |  1 devices.s    109 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  110 |  1 devices.s    110 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  111 |  1 devices.s    111 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushWord  #$0c           ; home
+    0 |  1 devices.s    111 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #$0c           
+  112 |  1 devices.s    112 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _WriteChar                 
+    0 |  1 devices.s    112 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$180C         ; load tool call #
+    0 |  1 devices.s    112 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  113 |  1 devices.s    113 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  114 |  1 devices.s    114 | Comment     | 00 |         |   -1 | 00/FFFF               | *----------------------------
+  115 |  1 devices.s    115 | Comment     | 00 |         |   -1 | 00/FFFF               | * MAIN MENU
+  116 |  1 devices.s    116 | Comment     | 00 |         |   -1 | 00/FFFF               | *----------------------------
+  117 |  1 devices.s    117 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  118 |  1 devices.s    118 | Macro       | 00 |         |   -1 | 00/FFFF               | mainMENU        PushLong  #strMAINMENU   
+    0 |  1 devices.s    118 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #^#strMAINMENU 
+    0 |  1 devices.s    118 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #strMAINMENU   
+  119 |  1 devices.s    119 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _WriteCString                 
+    0 |  1 devices.s    119 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$200C         ; load tool call #
+    0 |  1 devices.s    119 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  120 |  1 devices.s    120 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  121 |  1 devices.s    121 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 jsr       waitFORKEY     
+  122 |  1 devices.s    122 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 cmp       #"Q"           
+  123 |  1 devices.s    123 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 beq       doQUIT         
+  124 |  1 devices.s    124 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 cmp       #"q"           
+  125 |  1 devices.s    125 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 beq       doQUIT         
+  126 |  1 devices.s    126 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 cmp       #"1"           
+  127 |  1 devices.s    127 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 bne       mainMENU_1     
+  128 |  1 devices.s    128 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 brl       setALL         
+  129 |  1 devices.s    129 | Code        | 00 |         |   -1 | 00/FFFF : 00          | mainMENU_1      cmp       #"2"           
+  130 |  1 devices.s    130 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 bne       mainMENU_2     
+  131 |  1 devices.s    131 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 brl       setBLOCK       
+  132 |  1 devices.s    132 | Code        | 00 |         |   -1 | 00/FFFF : 00          | mainMENU_2      cmp       #"3"           
+  133 |  1 devices.s    133 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 bne       mainMENU_3     
+  134 |  1 devices.s    134 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 brl       doMOUNT        
+  135 |  1 devices.s    135 | Code        | 00 |         |   -1 | 00/FFFF : 00          | mainMENU_3      cmp       #"4"           
+  136 |  1 devices.s    136 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 bne       mainMENU_4     
+  137 |  1 devices.s    137 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 brl       doUNMOUNT      
+  138 |  1 devices.s    138 | Code        | 00 |         |   -1 | 00/FFFF : 00          | mainMENU_4      cmp       #"5"           
+  139 |  1 devices.s    139 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 bne       mainMENU_5     
+  140 |  1 devices.s    140 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 brl       doMOUNT_WRONG  
+  141 |  1 devices.s    141 | Code        | 00 |         |   -1 | 00/FFFF : 00          | mainMENU_5      cmp       #"6"           
+  142 |  1 devices.s    142 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 bne       mainMENU       
+  143 |  1 devices.s    143 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 brl       doUNMOUNT_WRONG
+  144 |  1 devices.s    144 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  145 |  1 devices.s    145 | Comment     | 00 |         |   -1 | 00/FFFF               | *----------------------------
+  146 |  1 devices.s    146 | Comment     | 00 |         |   -1 | 00/FFFF               | * QUIT PROGRAM
+  147 |  1 devices.s    147 | Comment     | 00 |         |   -1 | 00/FFFF               | *----------------------------
+  148 |  1 devices.s    148 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  149 |  1 devices.s    149 | Macro       | 00 |         |   -1 | 00/FFFF               | doQUIT          _IMShutDown                 
+    0 |  1 devices.s    149 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$30B          ; load tool call #
+    0 |  1 devices.s    149 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  150 |  1 devices.s    150 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _TextShutDown                 
+    0 |  1 devices.s    150 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$30C          ; load tool call #
+    0 |  1 devices.s    150 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  151 |  1 devices.s    151 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _MTShutDown                 
+    0 |  1 devices.s    151 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$303          ; load tool call #
+    0 |  1 devices.s    151 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  152 |  1 devices.s    152 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  153 |  1 devices.s    153 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushWord  myID           
+    0 |  1 devices.s    153 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDA       myID           
+    0 |  1 devices.s    153 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PHA                      
+  154 |  1 devices.s    154 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _DisposeAll                 
+    0 |  1 devices.s    154 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$1102         ; load tool call #
+    0 |  1 devices.s    154 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  155 |  1 devices.s    155 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  156 |  1 devices.s    156 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushWord  appID          
+    0 |  1 devices.s    156 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDA       appID          
+    0 |  1 devices.s    156 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PHA                      
+  157 |  1 devices.s    157 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _MMShutDown                 
+    0 |  1 devices.s    157 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$302          ; load tool call #
+    0 |  1 devices.s    157 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  158 |  1 devices.s    158 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  159 |  1 devices.s    159 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _TLShutDown                 
+    0 |  1 devices.s    159 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$301          ; load tool call #
+    0 |  1 devices.s    159 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  160 |  1 devices.s    160 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  161 |  1 devices.s    161 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 jsl       {$e100a8}      
+  162 |  1 devices.s    162 | Data        | 00 |         |   -1 | 00/FFFF :             |                 dw        $2029          
+  163 |  1 devices.s    163 | Data        | 00 |         |   -1 | 00/FFFF :             |                 adrl      proQUIT        
+  164 |  1 devices.s    164 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  165 |  1 devices.s    165 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 brk       $bd            
+  166 |  1 devices.s    166 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  167 |  1 devices.s    167 | Comment     | 00 |         |   -1 | 00/FFFF               | *----------------------------
+  168 |  1 devices.s    168 | Comment     | 00 |         |   -1 | 00/FFFF               | * HANDLE MENU
+  169 |  1 devices.s    169 | Comment     | 00 |         |   -1 | 00/FFFF               | *----------------------------
+  170 |  1 devices.s    170 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  171 |  1 devices.s    171 | Code        | 00 |         |   -1 | 00/FFFF : 00          | setALL          lda       #$ffff         
+  172 |  1 devices.s    172 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 bne       showALL        
+  173 |  1 devices.s    173 | Code        | 00 |         |   -1 | 00/FFFF : 00          | setBLOCK        lda       #{$0080}       
+  174 |  1 devices.s    174 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  175 |  1 devices.s    175 | Code        | 00 |         |   -1 | 00/FFFF : 00          | showALL         sta       devMASK        
+  176 |  1 devices.s    176 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 jsr       pollDEVICES    
+  177 |  1 devices.s    177 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 jsr       waitFORKEY     
+  178 |  1 devices.s    178 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 jmp       mainMENU       
+  179 |  1 devices.s    179 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  180 |  1 devices.s    180 | Comment     | 00 |         |   -1 | 00/FFFF               | *-------------------------------
+  181 |  1 devices.s    181 | Comment     | 00 |         |   -1 | 00/FFFF               | * MOUNT/UNMOUNT OK
+  182 |  1 devices.s    182 | Comment     | 00 |         |   -1 | 00/FFFF               | *-------------------------------
+  183 |  1 devices.s    183 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  184 |  1 devices.s    184 | Macro       | 00 |         |   -1 | 00/FFFF               | doMOUNT_WRONG   PushWord  #{$bd02}       
+    0 |  1 devices.s    184 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #{$bd02}       
+  185 |  1 devices.s    185 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushWord  #$8001         
+    0 |  1 devices.s    185 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #$8001         
+  186 |  1 devices.s    186 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushLong  #myBRUTAL      
+    0 |  1 devices.s    186 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #^#myBRUTAL    
+    0 |  1 devices.s    186 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #myBRUTAL      
+  187 |  1 devices.s    187 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushLong  #dataInUnmount2
+    0 |  1 devices.s    187 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #^#dataInUnmount2
+    0 |  1 devices.s    187 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #dataInUnmount2
+  188 |  1 devices.s    188 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushLong  #dataOutUnmount
+    0 |  1 devices.s    188 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #^#dataOutUnmount
+    0 |  1 devices.s    188 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #dataOutUnmount
+  189 |  1 devices.s    189 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _SendRequest                 
+    0 |  1 devices.s    189 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$1C01         ; load tool call #
+    0 |  1 devices.s    189 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  190 |  1 devices.s    190 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 bra       doUNMOUNT_1    
+  191 |  1 devices.s    191 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  192 |  1 devices.s    192 | Macro       | 00 |         |   -1 | 00/FFFF               | doUNMOUNT       PushWord  #{$bd02}       
+    0 |  1 devices.s    192 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #{$bd02}       
+  193 |  1 devices.s    193 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushWord  #$8001         
+    0 |  1 devices.s    193 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #$8001         
+  194 |  1 devices.s    194 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushLong  #myBRUTAL      
+    0 |  1 devices.s    194 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #^#myBRUTAL    
+    0 |  1 devices.s    194 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #myBRUTAL      
+  195 |  1 devices.s    195 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushLong  #dataInUnmount 
+    0 |  1 devices.s    195 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #^#dataInUnmount
+    0 |  1 devices.s    195 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #dataInUnmount 
+  196 |  1 devices.s    196 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushLong  #dataOutUnmount
+    0 |  1 devices.s    196 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #^#dataOutUnmount
+    0 |  1 devices.s    196 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #dataOutUnmount
+  197 |  1 devices.s    197 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _SendRequest                 
+    0 |  1 devices.s    197 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$1C01         ; load tool call #
+    0 |  1 devices.s    197 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  198 |  1 devices.s    198 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  199 |  1 devices.s    199 | Code        | 00 |         |   -1 | 00/FFFF : 00          | doUNMOUNT_1     lda       dataOutUnmount 
+  200 |  1 devices.s    200 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 pha                      ; from a word to a string
+  201 |  1 devices.s    201 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 pha                      
+  202 |  1 devices.s    202 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 pha                      
+  203 |  1 devices.s    203 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _HexIt                   
+    0 |  1 devices.s    203 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$2A0B         ; load tool call #
+    0 |  1 devices.s    203 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  204 |  1 devices.s    204 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PullLong  strRECVCOUNT   
+    0 |  1 devices.s    204 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PLA                      
+    0 |  1 devices.s    204 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 STA       strRECVCOUNT   
+    0 |  1 devices.s    204 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PLA                      
+    0 |  1 devices.s    204 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 STA       strRECVCOUNT+2 
+  205 |  1 devices.s    205 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  206 |  1 devices.s    206 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 lda       dataOutUnmount+2
+  207 |  1 devices.s    207 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 pha                      ; from a word to a string
+  208 |  1 devices.s    208 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 pha                      
+  209 |  1 devices.s    209 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 pha                      
+  210 |  1 devices.s    210 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _HexIt                   
+    0 |  1 devices.s    210 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$2A0B         ; load tool call #
+    0 |  1 devices.s    210 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  211 |  1 devices.s    211 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PullLong  strRESULT      
+    0 |  1 devices.s    211 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PLA                      
+    0 |  1 devices.s    211 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 STA       strRESULT      
+    0 |  1 devices.s    211 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PLA                      
+    0 |  1 devices.s    211 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 STA       strRESULT+2    
+  212 |  1 devices.s    212 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  213 |  1 devices.s    213 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushLong  #strDATAOUT    
+    0 |  1 devices.s    213 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #^#strDATAOUT  
+    0 |  1 devices.s    213 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #strDATAOUT    
+  214 |  1 devices.s    214 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _WriteCString                 
+    0 |  1 devices.s    214 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$200C         ; load tool call #
+    0 |  1 devices.s    214 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  215 |  1 devices.s    215 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 jmp       mainMENU       
+  216 |  1 devices.s    216 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  217 |  1 devices.s    217 | Comment     | 00 |         |   -1 | 00/FFFF               | *---
+  218 |  1 devices.s    218 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  219 |  1 devices.s    219 | Macro       | 00 |         |   -1 | 00/FFFF               | doMOUNT_WRONG   PushWord  #{$bd01}       
+    0 |  1 devices.s    219 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #{$bd01}       
+  220 |  1 devices.s    220 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushWord  #$8001         
+    0 |  1 devices.s    220 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #$8001         
+  221 |  1 devices.s    221 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushLong  #myBRUTAL      
+    0 |  1 devices.s    221 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #^#myBRUTAL    
+    0 |  1 devices.s    221 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #myBRUTAL      
+  222 |  1 devices.s    222 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushLong  #dataInMount2  
+    0 |  1 devices.s    222 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #^#dataInMount2
+    0 |  1 devices.s    222 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #dataInMount2  
+  223 |  1 devices.s    223 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushLong  #dataOutMount  
+    0 |  1 devices.s    223 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #^#dataOutMount
+    0 |  1 devices.s    223 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #dataOutMount  
+  224 |  1 devices.s    224 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _SendRequest                 
+    0 |  1 devices.s    224 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$1C01         ; load tool call #
+    0 |  1 devices.s    224 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  225 |  1 devices.s    225 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 bra       doMOUNT_1      
+  226 |  1 devices.s    226 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  227 |  1 devices.s    227 | Macro       | 00 |         |   -1 | 00/FFFF               | doMOUNT         PushWord  #{$bd01}       
+    0 |  1 devices.s    227 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #{$bd01}       
+  228 |  1 devices.s    228 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushWord  #$8001         
+    0 |  1 devices.s    228 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #$8001         
+  229 |  1 devices.s    229 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushLong  #myBRUTAL      
+    0 |  1 devices.s    229 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #^#myBRUTAL    
+    0 |  1 devices.s    229 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #myBRUTAL      
+  230 |  1 devices.s    230 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushLong  #dataInMount   
+    0 |  1 devices.s    230 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #^#dataInMount 
+    0 |  1 devices.s    230 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #dataInMount   
+  231 |  1 devices.s    231 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushLong  #dataOutMount  
+    0 |  1 devices.s    231 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #^#dataOutMount
+    0 |  1 devices.s    231 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #dataOutMount  
+  232 |  1 devices.s    232 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _SendRequest                 
+    0 |  1 devices.s    232 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$1C01         ; load tool call #
+    0 |  1 devices.s    232 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  233 |  1 devices.s    233 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  234 |  1 devices.s    234 | Code        | 00 |         |   -1 | 00/FFFF : 00          | doMOUNT_1       lda       dataOutMount   
+  235 |  1 devices.s    235 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 pha                      ; from a word to a string
+  236 |  1 devices.s    236 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 pha                      
+  237 |  1 devices.s    237 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 pha                      
+  238 |  1 devices.s    238 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _HexIt                   
+    0 |  1 devices.s    238 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$2A0B         ; load tool call #
+    0 |  1 devices.s    238 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  239 |  1 devices.s    239 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PullLong  strRECVCOUNT2  
+    0 |  1 devices.s    239 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PLA                      
+    0 |  1 devices.s    239 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 STA       strRECVCOUNT2  
+    0 |  1 devices.s    239 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PLA                      
+    0 |  1 devices.s    239 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 STA       strRECVCOUNT2+2
+  240 |  1 devices.s    240 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  241 |  1 devices.s    241 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 lda       dataOutMount+2 
+  242 |  1 devices.s    242 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 pha                      ; from a word to a string
+  243 |  1 devices.s    243 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 pha                      
+  244 |  1 devices.s    244 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 pha                      
+  245 |  1 devices.s    245 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _HexIt                   
+    0 |  1 devices.s    245 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$2A0B         ; load tool call #
+    0 |  1 devices.s    245 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  246 |  1 devices.s    246 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PullLong  strRESULT2     
+    0 |  1 devices.s    246 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PLA                      
+    0 |  1 devices.s    246 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 STA       strRESULT2     
+    0 |  1 devices.s    246 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PLA                      
+    0 |  1 devices.s    246 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 STA       strRESULT2+2   
+  247 |  1 devices.s    247 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  248 |  1 devices.s    248 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushLong  #strDATAOUT2   
+    0 |  1 devices.s    248 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #^#strDATAOUT2 
+    0 |  1 devices.s    248 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #strDATAOUT2   
+  249 |  1 devices.s    249 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _WriteCString                 
+    0 |  1 devices.s    249 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$200C         ; load tool call #
+    0 |  1 devices.s    249 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  250 |  1 devices.s    250 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 jmp       mainMENU       
+  251 |  1 devices.s    251 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  252 |  1 devices.s    252 | Comment     | 00 |         |   -1 | 00/FFFF               | *---
+  253 |  1 devices.s    253 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  254 |  1 devices.s    254 | Data        | 00 |         |   -1 | 00/FFFF :             | myBRUTAL        str       'BrutalDeluxe~MountIt~'
+  255 |  1 devices.s    255 | Data        | 00 |         |   -1 | 00/FFFF :             | pGENESYS        strl      '/Projects/MountIt/Genesys.2mg'
+  256 |  1 devices.s    256 | Data        | 00 |         |   -1 | 00/FFFF :             | pWRONGPATH      strl      '/Projects/Somewhere.2mg'
+  257 |  1 devices.s    257 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  258 |  1 devices.s    258 | Data        | 00 |         |   -1 | 00/FFFF :             | dataInMount     dw        2              ; +0: word pCount
+  259 |  1 devices.s    259 | Data        | 00 |         |   -1 | 00/FFFF :             |                 adrl      pGENESYS       ; +2: long pointer to pathname
+  260 |  1 devices.s    260 | Data        | 00 |         |   -1 | 00/FFFF :             |                 dw        {$0000}        ; +6: word read/write mode defined by file access
+  261 |  1 devices.s    261 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  262 |  1 devices.s    262 | Data        | 00 |         |   -1 | 00/FFFF :             | dataInMount2    dw        2              ; +0: word pCount
+  263 |  1 devices.s    263 | Data        | 00 |         |   -1 | 00/FFFF :             |                 adrl      pWRONGPATH     ; +2: long pointer to pathname
+  264 |  1 devices.s    264 | Data        | 00 |         |   -1 | 00/FFFF :             |                 dw        {$0000}        ; +6: word read/write mode defined by file access
+  265 |  1 devices.s    265 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  266 |  1 devices.s    266 | Data        | 00 |         |   -1 | 00/FFFF :             | dataOutMount    dw        117            ; +0: recvCount
+  267 |  1 devices.s    267 | Data        | 00 |         |   -1 | 00/FFFF :             |                 ds        2              ; +2: result code
+  268 |  1 devices.s    268 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  269 |  1 devices.s    269 | Data        | 00 |         |   -1 | 00/FFFF :             | dataInUnmount   dw        2              ; +0: word pCount
+  270 |  1 devices.s    270 | Data        | 00 |         |   -1 | 00/FFFF :             |                 adrl      pGENESYS       ; +2: long pointer to pathname
+  271 |  1 devices.s    271 | Data        | 00 |         |   -1 | 00/FFFF :             |                 dw        {$0000}        ; +6: word read/write mode defined by file access
+  272 |  1 devices.s    272 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  273 |  1 devices.s    273 | Data        | 00 |         |   -1 | 00/FFFF :             | dataInUnmount2  dw        2              ; +0: word pCount
+  274 |  1 devices.s    274 | Data        | 00 |         |   -1 | 00/FFFF :             |                 adrl      pWRONGPATH     ; +2: long pointer to pathname
+  275 |  1 devices.s    275 | Data        | 00 |         |   -1 | 00/FFFF :             |                 dw        {$0000}        ; +6: word read/write mode defined by file access
+  276 |  1 devices.s    276 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  277 |  1 devices.s    277 | Data        | 00 |         |   -1 | 00/FFFF :             | dataOutUnmount  dw        117            ; +0: recvCount
+  278 |  1 devices.s    278 | Data        | 00 |         |   -1 | 00/FFFF :             |                 ds        2              ; +2: result code
+  279 |  1 devices.s    279 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  280 |  1 devices.s    280 | Comment     | 00 |         |   -1 | 00/FFFF               | *----------------------------
+  281 |  1 devices.s    281 | Comment     | 00 |         |   -1 | 00/FFFF               | * POLL DEVICES
+  282 |  1 devices.s    282 | Comment     | 00 |         |   -1 | 00/FFFF               | *----------------------------
+  283 |  1 devices.s    283 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  284 |  1 devices.s    284 | Code        | 00 |         |   -1 | 00/FFFF : 00          | pollDEVICES     lda       #1             ; start with device 1
+  285 |  1 devices.s    285 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 sta       proDINFO+2     
+  286 |  1 devices.s    286 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  287 |  1 devices.s    287 | Code        | 00 |         |   -1 | 00/FFFF : 00          | ozunid_1        jsl       {$e100a8}      ; do a DInfo
+  288 |  1 devices.s    288 | Data        | 00 |         |   -1 | 00/FFFF :             |                 dw        $202c          
+  289 |  1 devices.s    289 | Data        | 00 |         |   -1 | 00/FFFF :             |                 adrl      proDINFO       
+  290 |  1 devices.s    290 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 bcc       found          
+  291 |  1 devices.s    291 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  292 |  1 devices.s    292 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 cmp       #$0011         ; no more devices
+  293 |  1 devices.s    293 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 bne       loop           
+  294 |  1 devices.s    294 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 rts                      
+  295 |  1 devices.s    295 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  296 |  1 devices.s    296 | Code        | 00 |         |   -1 | 00/FFFF : 00          | loop            inc       proDINFO+2     
+  297 |  1 devices.s    297 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 bra       ozunid_1       
+  298 |  1 devices.s    298 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  299 |  1 devices.s    299 | Comment     | 00 |         |   -1 | 00/FFFF               | *---------- Show device
+  300 |  1 devices.s    300 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  301 |  1 devices.s    301 | Code        | 00 |         |   -1 | 00/FFFF : 00          | found           lda       proDINFO+8     ; block device
+  302 |  1 devices.s    302 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 and       devMASK        
+  303 |  1 devices.s    303 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 beq       loop           
+  304 |  1 devices.s    304 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  305 |  1 devices.s    305 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 jsr       showDEVICEINFO 
+  306 |  1 devices.s    306 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 bra       loop           
+  307 |  1 devices.s    307 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  308 |  1 devices.s    308 | Comment     | 00 |         |   -1 | 00/FFFF               | *--- Sub routines
+  309 |  1 devices.s    309 | Comment     | 00 |         |   -1 | 00/FFFF               | *
+  310 |  1 devices.s    310 | Comment     | 00 |         |   -1 | 00/FFFF               | * x - $xxxx - .NAMEOFDEVICE
+  311 |  1 devices.s    311 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  312 |  1 devices.s    312 | Code        | 00 |         |   -1 | 00/FFFF : 00          | showDEVICEINFO  lda       proDINFO+2     
+  313 |  1 devices.s    313 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 sta       proDSTATUS+2   
+  314 |  1 devices.s    314 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 pha                      ; from a word to a string
+  315 |  1 devices.s    315 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 pha                      
+  316 |  1 devices.s    316 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 pha                      
+  317 |  1 devices.s    317 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _HexIt                   
+    0 |  1 devices.s    317 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$2A0B         ; load tool call #
+    0 |  1 devices.s    317 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  318 |  1 devices.s    318 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PullLong  strDEVID       
+    0 |  1 devices.s    318 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PLA                      
+    0 |  1 devices.s    318 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 STA       strDEVID       
+    0 |  1 devices.s    318 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PLA                      
+    0 |  1 devices.s    318 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 STA       strDEVID+2     
+  319 |  1 devices.s    319 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  320 |  1 devices.s    320 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushLong  #strDEV        ; show the string
+    0 |  1 devices.s    320 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #^#strDEV      
+    0 |  1 devices.s    320 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #strDEV        
+  321 |  1 devices.s    321 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _WriteCString                 
+    0 |  1 devices.s    321 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$200C         ; load tool call #
+    0 |  1 devices.s    321 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  322 |  1 devices.s    322 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  323 |  1 devices.s    323 | Comment     | 00 |         |   -1 | 00/FFFF               | *--- characteristics
+  324 |  1 devices.s    324 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  325 |  1 devices.s    325 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 lda       proDINFO+8     
+  326 |  1 devices.s    326 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 pha                      ; from a word to a string
+  327 |  1 devices.s    327 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 pha                      
+  328 |  1 devices.s    328 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 pha                      
+  329 |  1 devices.s    329 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _HexIt                   
+    0 |  1 devices.s    329 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$2A0B         ; load tool call #
+    0 |  1 devices.s    329 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  330 |  1 devices.s    330 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PullLong  strDEVID       
+    0 |  1 devices.s    330 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PLA                      
+    0 |  1 devices.s    330 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 STA       strDEVID       
+    0 |  1 devices.s    330 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PLA                      
+    0 |  1 devices.s    330 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 STA       strDEVID+2     
+  331 |  1 devices.s    331 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  332 |  1 devices.s    332 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushLong  #strDEV        ; show the string
+    0 |  1 devices.s    332 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #^#strDEV      
+    0 |  1 devices.s    332 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #strDEV        
+  333 |  1 devices.s    333 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _WriteCString                 
+    0 |  1 devices.s    333 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$200C         ; load tool call #
+    0 |  1 devices.s    333 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  334 |  1 devices.s    334 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  335 |  1 devices.s    335 | Comment     | 00 |         |   -1 | 00/FFFF               | *--- name
+  336 |  1 devices.s    336 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  337 |  1 devices.s    337 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 lda       devINFO1       ; from a STRL to a STR
+  338 |  1 devices.s    338 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 xba                      
+  339 |  1 devices.s    339 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 sta       devINFO1       
+  340 |  1 devices.s    340 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  341 |  1 devices.s    341 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushLong  #devINFO2      
+    0 |  1 devices.s    341 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #^#devINFO2    
+    0 |  1 devices.s    341 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #devINFO2      
+  342 |  1 devices.s    342 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _WriteString                 
+    0 |  1 devices.s    342 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$1C0C         ; load tool call #
+    0 |  1 devices.s    342 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  343 |  1 devices.s    343 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  344 |  1 devices.s    344 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 lda       devINFO1       ; from a STR to a STRL
+  345 |  1 devices.s    345 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 xba                      
+  346 |  1 devices.s    346 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 sta       devINFO1       
+  347 |  1 devices.s    347 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  348 |  1 devices.s    348 | Comment     | 00 |         |   -1 | 00/FFFF               | *--- Get device status
+  349 |  1 devices.s    349 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  350 |  1 devices.s    350 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 lda       proDINFO+20    ; deviceID
+  351 |  1 devices.s    351 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 beq       sdi_next       ; skip 5.25" disks
+  352 |  1 devices.s    352 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  353 |  1 devices.s    353 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 jsl       {$e100a8}      ; DStatus
+  354 |  1 devices.s    354 | Data        | 00 |         |   -1 | 00/FFFF :             |                 dw        $202d          
+  355 |  1 devices.s    355 | Data        | 00 |         |   -1 | 00/FFFF :             |                 adrl      proDSTATUS     
+  356 |  1 devices.s    356 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  357 |  1 devices.s    357 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 lda       proDLIST       ; bit 4 is 1 if disk is in drive
+  358 |  1 devices.s    358 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 and       #{$0010}       
+  359 |  1 devices.s    359 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 beq       sdi_next       
+  360 |  1 devices.s    360 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  361 |  1 devices.s    361 | Comment     | 00 |         |   -1 | 00/FFFF               | *--- Get volume name if disk is in drive
+  362 |  1 devices.s    362 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  363 |  1 devices.s    363 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 jsl       {$e100a8}      
+  364 |  1 devices.s    364 | Data        | 00 |         |   -1 | 00/FFFF :             |                 dw        $2008          
+  365 |  1 devices.s    365 | Data        | 00 |         |   -1 | 00/FFFF :             |                 adrl      proVOLUME      
+  366 |  1 devices.s    366 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 bcs       sdi_next       
+  367 |  1 devices.s    367 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  368 |  1 devices.s    368 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 lda       volNAME1       
+  369 |  1 devices.s    369 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 xba                      
+  370 |  1 devices.s    370 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 sta       volNAME1       
+  371 |  1 devices.s    371 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  372 |  1 devices.s    372 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushLong  #strSEPARATOR  
+    0 |  1 devices.s    372 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #^#strSEPARATOR
+    0 |  1 devices.s    372 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #strSEPARATOR  
+  373 |  1 devices.s    373 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _WriteCString                 
+    0 |  1 devices.s    373 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$200C         ; load tool call #
+    0 |  1 devices.s    373 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  374 |  1 devices.s    374 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  375 |  1 devices.s    375 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushLong  #volNAME2      
+    0 |  1 devices.s    375 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #^#volNAME2    
+    0 |  1 devices.s    375 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #volNAME2      
+  376 |  1 devices.s    376 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _WriteString                 
+    0 |  1 devices.s    376 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$1C0C         ; load tool call #
+    0 |  1 devices.s    376 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  377 |  1 devices.s    377 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  378 |  1 devices.s    378 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 stz       volNAME1       
+  379 |  1 devices.s    379 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  380 |  1 devices.s    380 | Comment     | 00 |         |   -1 | 00/FFFF               | *--- Next line please
+  381 |  1 devices.s    381 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  382 |  1 devices.s    382 | Macro       | 00 |         |   -1 | 00/FFFF               | sdi_next        PushWord  #$0d           
+    0 |  1 devices.s    382 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #$0d           
+  383 |  1 devices.s    383 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _WriteChar                 
+    0 |  1 devices.s    383 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$180C         ; load tool call #
+    0 |  1 devices.s    383 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  384 |  1 devices.s    384 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 rts                      
+  385 |  1 devices.s    385 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  386 |  1 devices.s    386 | Comment     | 00 |         |   -1 | 00/FFFF               | *---------- Data
+  387 |  1 devices.s    387 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  388 |  1 devices.s    388 | Data        | 00 |         |   -1 | 00/FFFF :             | strDEV          asc       '$'            
+  389 |  1 devices.s    389 | Data        | 00 |         |   -1 | 00/FFFF :             | strDEVID        asc       '0000 - '00    
+  390 |  1 devices.s    390 | Data        | 00 |         |   -1 | 00/FFFF :             | strSEPARATOR    asc       ' - '00        
+  391 |  1 devices.s    391 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  392 |  1 devices.s    392 | Data        | 00 |         |   -1 | 00/FFFF :             | strDATAOUT      asc       0d'dataOut $'  
+  393 |  1 devices.s    393 | Data        | 00 |         |   -1 | 00/FFFF :             | strRECVCOUNT    asc       '0000 - '      
+  394 |  1 devices.s    394 | Data        | 00 |         |   -1 | 00/FFFF :             | strRESULT       asc       '0000'00       
+  395 |  1 devices.s    395 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  396 |  1 devices.s    396 | Data        | 00 |         |   -1 | 00/FFFF :             | strDATAOUT2     asc       0d'dataOut $'  
+  397 |  1 devices.s    397 | Data        | 00 |         |   -1 | 00/FFFF :             | strRECVCOUNT2   asc       '0000 - '      
+  398 |  1 devices.s    398 | Data        | 00 |         |   -1 | 00/FFFF :             | strRESULT2      asc       '0000'00       
+  399 |  1 devices.s    399 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  400 |  1 devices.s    400 | Comment     | 00 |         |   -1 | 00/FFFF               | *----------------------------
+  401 |  1 devices.s    401 | Comment     | 00 |         |   -1 | 00/FFFF               | * TEXT ROUTINES
+  402 |  1 devices.s    402 | Comment     | 00 |         |   -1 | 00/FFFF               | *----------------------------
+  403 |  1 devices.s    403 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  404 |  1 devices.s    404 | Comment     | 00 |         |   -1 | 00/FFFF               | *---------- Wait for a key
+  405 |  1 devices.s    405 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  406 |  1 devices.s    406 | Macro       | 00 |         |   -1 | 00/FFFF               | waitFORKEY      PushWord  #0             ; wait for key
+    0 |  1 devices.s    406 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #0             
+  407 |  1 devices.s    407 | Macro       | 00 |         |   -1 | 00/FFFF               |                 PushWord  #1             ; echo char
+    0 |  1 devices.s    407 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #1             
+  408 |  1 devices.s    408 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _ReadChar                 
+    0 |  1 devices.s    408 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$220C         ; load tool call #
+    0 |  1 devices.s    408 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  409 |  1 devices.s    409 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  410 |  1 devices.s    410 | Code        | 00 |         |   -1 | 00/FFFF : 00          | waitKEY1        lda       1,s            ; check CR
+  411 |  1 devices.s    411 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 and       #$ff           ; of typed
+  412 |  1 devices.s    412 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 sta       1,s            ; in char
+  413 |  1 devices.s    413 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 cmp       #$8d           
+  414 |  1 devices.s    414 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 beq       waitKEY9       
+  415 |  1 devices.s    415 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  416 |  1 devices.s    416 | Macro       | 00 |         |   -1 | 00/FFFF               | waitKEY8        PushWord  #$0d           ; return
+    0 |  1 devices.s    416 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 PEA       #$0d           
+  417 |  1 devices.s    417 | Macro       | 00 |         |   -1 | 00/FFFF               |                 _WriteChar                 
+    0 |  1 devices.s    417 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 LDX       #$180C         ; load tool call #
+    0 |  1 devices.s    417 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 JSL       $E10000        ; go to dispatcher
+  418 |  1 devices.s    418 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  419 |  1 devices.s    419 | Code        | 00 |         |   -1 | 00/FFFF : 00          | waitKEY9        pla                      ; restore entered char
+  420 |  1 devices.s    420 | Code        | 00 |         |   -1 | 00/FFFF : 00          |                 rts                      
+  421 |  1 devices.s    421 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  422 |  1 devices.s    422 | Comment     | 00 |         |   -1 | 00/FFFF               | *----------------------------
+  423 |  1 devices.s    423 | Comment     | 00 |         |   -1 | 00/FFFF               | * DATA
+  424 |  1 devices.s    424 | Comment     | 00 |         |   -1 | 00/FFFF               | *----------------------------
+  425 |  1 devices.s    425 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  426 |  1 devices.s    426 | Comment     | 00 |         |   -1 | 00/FFFF               | *--- Text
+  427 |  1 devices.s    427 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  428 |  1 devices.s    428 | Data        | 00 |         |   -1 | 00/FFFF :             | strMAINMENU     asc       0d'Show devices'0d
+  429 |  1 devices.s    429 | Data        | 00 |         |   -1 | 00/FFFF :             |                 asc       '(c) 2023, Brutal Deluxe Software'0d
+  430 |  1 devices.s    430 | Data        | 00 |         |   -1 | 00/FFFF :             |                 asc       ' 1. Show all devices'0d
+  431 |  1 devices.s    431 | Data        | 00 |         |   -1 | 00/FFFF :             |                 asc       ' 2. Show block devices only'0d
+  432 |  1 devices.s    432 | Data        | 00 |         |   -1 | 00/FFFF :             |                 asc       ' 3. Mount Genesys.2mg disk image'0d
+  433 |  1 devices.s    433 | Data        | 00 |         |   -1 | 00/FFFF :             |                 asc       ' 4. Unmount Genesys.2mg disk image'0d
+  434 |  1 devices.s    434 | Data        | 00 |         |   -1 | 00/FFFF :             |                 asc       ' 5. Mount fake disk image'0d
+  435 |  1 devices.s    435 | Data        | 00 |         |   -1 | 00/FFFF :             |                 asc       ' 6. Unmount fake disk image'0d
+  436 |  1 devices.s    436 | Data        | 00 |         |   -1 | 00/FFFF :             |                 asc       ' Q. Quit'0d00 
+  437 |  1 devices.s    437 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  438 |  1 devices.s    438 | Comment     | 00 |         |   -1 | 00/FFFF               | *--- GS/OS
+  439 |  1 devices.s    439 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  440 |  1 devices.s    440 | Data        | 00 |         |   -1 | 00/FFFF :             | devMASK         dw        {$0080}        ; default for block devices
+  441 |  1 devices.s    441 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  442 |  1 devices.s    442 | Data        | 00 |         |   -1 | 00/FFFF :             | proQUIT         dw        2              ; pcount
+  443 |  1 devices.s    443 | Data        | 00 |         |   -1 | 00/FFFF :             |                 ds        4              ; pathname
+  444 |  1 devices.s    444 | Data        | 00 |         |   -1 | 00/FFFF :             |                 ds        2              ; flags
+  445 |  1 devices.s    445 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  446 |  1 devices.s    446 | Data        | 00 |         |   -1 | 00/FFFF :             | proDINFO        dw        8              ; Parms for DInfo
+  447 |  1 devices.s    447 | Data        | 00 |         |   -1 | 00/FFFF :             |                 ds        2              ; 02 device num
+  448 |  1 devices.s    448 | Data        | 00 |         |   -1 | 00/FFFF :             |                 adrl      devINFO        ; 04 device name
+  449 |  1 devices.s    449 | Data        | 00 |         |   -1 | 00/FFFF :             |                 ds        2              ; 08 characteristics
+  450 |  1 devices.s    450 | Data        | 00 |         |   -1 | 00/FFFF :             |                 ds        4              ; 0A total blocks
+  451 |  1 devices.s    451 | Data        | 00 |         |   -1 | 00/FFFF :             |                 ds        2              ; 0E slot number
+  452 |  1 devices.s    452 | Data        | 00 |         |   -1 | 00/FFFF :             |                 ds        2              ; 10 unit number
+  453 |  1 devices.s    453 | Data        | 00 |         |   -1 | 00/FFFF :             |                 ds        2              ; 12 version
+  454 |  1 devices.s    454 | Data        | 00 |         |   -1 | 00/FFFF :             |                 ds        2              ; 14 device id
+  455 |  1 devices.s    455 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  456 |  1 devices.s    456 | Data        | 00 |         |   -1 | 00/FFFF :             | devINFO         dw        $0032          ; buffer size
+  457 |  1 devices.s    457 | Data        | 00 |         |   -1 | 00/FFFF :             | devINFO1        db        $00            ; length
+  458 |  1 devices.s    458 | Data        | 00 |         |   -1 | 00/FFFF :             | devINFO2        db        $00            
+  459 |  1 devices.s    459 | Data        | 00 |         |   -1 | 00/FFFF :             | devINFO3        ds        $30            ; data
+  460 |  1 devices.s    460 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  461 |  1 devices.s    461 | Data        | 00 |         |   -1 | 00/FFFF :             | proDSTATUS      dw        5              
+  462 |  1 devices.s    462 | Data        | 00 |         |   -1 | 00/FFFF :             |                 ds        2              
+  463 |  1 devices.s    463 | Data        | 00 |         |   -1 | 00/FFFF :             |                 dw        $0000          ; device status
+  464 |  1 devices.s    464 | Data        | 00 |         |   -1 | 00/FFFF :             |                 adrl      proDLIST       
+  465 |  1 devices.s    465 | Data        | 00 |         |   -1 | 00/FFFF :             |                 adrl      32             ; requestCount
+  466 |  1 devices.s    466 | Data        | 00 |         |   -1 | 00/FFFF :             |                 ds        4              ; transferCount
+  467 |  1 devices.s    467 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  468 |  1 devices.s    468 | Data        | 00 |         |   -1 | 00/FFFF :             | proDLIST        ds        32             ; +0: statusWord
+  469 |  1 devices.s    469 | Comment     | 00 |         |   -1 | 00/FFFF               | 			; +2: numBlocks
+  470 |  1 devices.s    470 | Data        | 00 |         |   -1 | 00/FFFF :             | proVOLUME       dw        2              
+  471 |  1 devices.s    471 | Data        | 00 |         |   -1 | 00/FFFF :             |                 adrl      devINFO1       
+  472 |  1 devices.s    472 | Data        | 00 |         |   -1 | 00/FFFF :             |                 adrl      volNAME        
+  473 |  1 devices.s    473 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  474 |  1 devices.s    474 | Data        | 00 |         |   -1 | 00/FFFF :             | volNAME         dw        $0032          ; buffer size
+  475 |  1 devices.s    475 | Data        | 00 |         |   -1 | 00/FFFF :             | volNAME1        db        $00            ; length
+  476 |  1 devices.s    476 | Data        | 00 |         |   -1 | 00/FFFF :             | volNAME2        db        $00            
+  477 |  1 devices.s    477 | Data        | 00 |         |   -1 | 00/FFFF :             | volNAME3        ds        $30            ; data
+  478 |  1 devices.s    478 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  479 |  1 devices.s    479 | Comment     | 00 |         |   -1 | 00/FFFF               | *----------
+  480 |  1 devices.s    480 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  481 |  1 devices.s    481 | Data        | 00 |         |   -1 | 00/FFFF :             | appID           ds        2              
+  482 |  1 devices.s    482 | Data        | 00 |         |   -1 | 00/FFFF :             | myID            ds        2              
+  483 |  1 devices.s    483 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+  484 |  1 devices.s    484 | Data        | 00 |         |   -1 | 00/FFFF :             | myDP            ds        2              
+  485 |  1 devices.s    485 | Data        | 00 |         |   -1 | 00/FFFF :             | ptrBUFFER       ds        4              
+  486 |  1 devices.s    486 | Data        | 00 |         |   -1 | 00/FFFF :             | haBUFFER        ds        4              
+  487 |  1 devices.s    487 | Empty       | 00 |         |   -1 | 00/FFFF               |                                          
+------+---------------------+-------------+----+---------+------+-----------------------+-------------------------------------------------------------------

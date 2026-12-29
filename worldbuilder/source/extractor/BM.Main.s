@@ -69,6 +69,9 @@ Second	=	Arrivee+4
 
 dpBUF	=	$10
 
+TRUE	=	$ffff
+FALSE	=	$0000
+
 * Figure 1.12 & Figure 1.14
 
 dpMAC	=	$20	; pointer to resource file

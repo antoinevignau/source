@@ -319,6 +319,11 @@ af_8	sta	fileID	; ID of open resource file
 	cmp	ptrEOF
 	bcc	]lp
 
+*--- Create all required rResName resources
+
+	@LOG_C	#strRESNAME
+	jsr	createRESNAMES
+
 *--- Ask information for each type of resources of the engine
 
 	lda	#rACHR
@@ -406,10 +411,6 @@ showINFO_1	jsr	getREFERENCELIST
 	lda	J
 	jsr	hexIT
 
-*--- Create rResName
-
-	jsr	createRESNAME
-
 *--- Print details of all resources of curent type
 
 	@LOG_C	#strREFLIST
@@ -449,8 +450,8 @@ showINFO_1	jsr	getREFERENCELIST
 	
 	@LOG_P	#strSPACE	; print the resource name
 	jsr	getRESOURCENAMEPOINTER
-	bcs	showINFO_2	; it does not exist
-	jsr	doLOG_P	; it exists
+	bcs	showINFO_2	; resource name does not exist
+	jsr	doLOG_P	; resource name exists
 	jsr	saveRESNAME	; save named resource
 
 showINFO_2	lda	resourceTYPE	; check which handler to use
@@ -475,50 +476,119 @@ showINFO_4	inc	I	; next entry, please
 *----------------------------------------
 
 *-------------------------------
-* CREATE NAMED RESOURCE
+* CREATE ALL NAMED RESOURCES
 *-------------------------------
 
-createRESNAME	ldx	#0	; we must create it, the toolbox does not
-	ldy	#sizeNRDATA
-	jsr	resHANDLE	; create the handle
+createRESNAMES	pha		; create an empty handle
+	pha
+	PushLong	#sizeNRDATA	; length
+	PushWord	myID	; then ask for memory
+	PushWord	#%11000000_00001100	; blocked, fixed, no special memory, page aligned
+	PushLong	#0
+	_NewHandle
+	pla
+	sta	haRESNAME
+	pla
+	sta	haRESNAME+2
 	
 	PushLong	#defaultNRDATA	; copy default data
-	PushLong	haRESOURCE	; to the handle
-	PushLong	#sizeNRDATA	; 6 bytes...
+	PushLong	haRESNAME	; to the handle
+	PushLong	#sizeNRDATA	; 12 bytes...
 	_PtrToHand
+
+	ldx	#rACHR	; ACHR
+	jsr	addRESNAME
+	ldx	#rACOD	; ACOD
+	jsr	addRESNAME
+	ldx	#rAOBJ	; AOBJ
+	jsr	addRESNAME
+	ldx	#rASCN	; ASCN
+	jsr	addRESNAME
+	ldx	#rASND	; ASND
+	jsr	addRESNAME
+	ldx	#rATXT	; ATXT
+	jsr	addRESNAME
+	ldx	#rGCOD	; GCOD
+	jsr	addRESNAME
+	ldx	#rVERS	; VERS
+	jsr	addRESNAME
 	
-	PushLong	haRESOURCE	; save the resource
-	PushWord	#rAttributes
+	PushLong	haRESNAME
+	_DisposeHandle
+	
+	PushWord	fileID	; force a refresh of the resource file
+	_UpdateResourceFile
+	rts
+
+*--- Create one rResName resource
+
+addRESNAME	PushLong	haRESNAME	; save the resource
+	PushWord	#$0000
 	PushWord	#rResName
 	PushWord	#1	; ID is $0001.type
-	PushWord	resourceTYPE
+	phx
 	_AddResource
 	rts
 
 *---
 
 sizeNRDATA	=	6
-defaultNRDATA	dw	$0001
-	ds	4
-	
+defaultNRDATA	dw	$0001	; 2 versNum
+	adrl	0	; 4 nameCount
+
+haRESNAME	ds	4
+
 *-------------------------------
 * SAVE A NAMED RESOURCE
 *-------------------------------
 
-saveRESNAME	RTS
-
-	lda	resourceID	; check ID = 0
+saveRESNAME	lda	resourceID	; check ID = 0
 	ora	resourceID+2
 	bne	saveRESNAME_1
 	
 	inc	resourceID	; now ID = 1
 
-saveRESNAME_1	PushWord	resourceTYPE
-	PushLong	resourceID
-	pei	dpRESOURCENAME+2
-	pei	dpRESOURCENAME
-	_RMSetResourceName
+saveRESNAME_1
+
+* As it does not work, I'll update the rResName myself...
+*	PushWord	resourceTYPE
+*	PushLong	resourceID
+*	pei	dpRESOURCENAME+2
+*	pei	dpRESOURCENAME
+*	_RMSetResourceName
+
+	pha		; get resource
+	pha
+	PushWord	#rResName
+	PushWord	#1
+	PushWord	resourceID
+	_LoadResource
+	phd
+	tsc
+	tcd
+	lda	[3]
+	sta	ptrRESNAME
+	ldy	#2
+	lda	[3],y
+	sta	ptrRESNAME+2
+	pld
+	ply
+	sty	haRESNAME
+	plx
+	stx	haRESNAME+2
+
+LockHandle
+ResizeHandle
+
+saveRESNAME_2	PushWord	fileID	; force a refresh of the resource file
+	_UpdateResourceFile
 	rts
+
+*---
+
+ptrRESNAME	ds	4	; pointer to rResName
+haRESNAME	ds	4	; handle to rResName
+sizeRESNAME	ds	4	; 
 
 *-------------------------------
 * PREPARE IIGS RESOURCE
@@ -1076,6 +1146,8 @@ resourceTYPE	ds	2	; requested IIgs resource type
 resourceID	ds	4	; where we temporary store the resource ID
 resourceLENGTH	ds	4	; length of resource
 fileID	ds	2	; ID of open resource file
+curFILE	ds	2	; ID of current resource file
+curDEPTH	ds	2	; depth of curent resource file
 
 pAPPLICATION	strl	'8/Application'
 
@@ -1101,6 +1173,7 @@ strHTYPELIST	asc	0d0d'Resource type list'
 strHNAMELIST	asc	0d0d'Resource name list'00
 
 strNORESFOUND	asc	0d'ERR>>> No resources found.'00
+strRESNAME	asc	0d0d'Creating rResName resources'00
 
 strREFHEADER	asc	0d0d'List of resources of type '00
 strREFCOUNT	asc	0d'Number of resources: $'00

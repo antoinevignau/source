@@ -439,7 +439,10 @@ af_8	sta	fileID	; ID of open resource file
 
 *--- The end!
 
-	PushWord	fileID
+	jsr	saveRESNAMES	; save resnames on disk
+	jsr	disposeRESNAMES	; dispose handles
+	
+	PushWord	fileID	; close resource files
 	_CloseResourceFile
 
 	@LOG_C	#strDONE
@@ -538,14 +541,73 @@ showINFO_4	inc	I	; next entry, please
 *----------------------------------------
 
 *-------------------------------
+* DISPOSE NAMED RESOURCES HANDLES
+*-------------------------------
+
+disposeRESNAMES
+	PushLong	haBD01
+	_DisposeHandle
+	PushLong	haBD02
+	_DisposeHandle
+	PushLong	haBD03
+	_DisposeHandle
+	PushLong	haBD04
+	_DisposeHandle
+	PushLong	haBD05
+	_DisposeHandle
+	PushLong	haBD06
+	_DisposeHandle
+	PushLong	haBD07
+	_DisposeHandle
+	PushLong	haBD08
+	_DisposeHandle
+	rts
+
+*-------------------------------
 * CREATE ALL NAMED RESOURCES
 *-------------------------------
 
-createRESNAMES	pha		; create an empty handle
+createRESNAMES
+	jsr	createRESNAME
+	sty	haBD01
+	stx	haBD01+2
+
+	jsr	createRESNAME
+	sty	haBD02
+	stx	haBD02+2
+
+	jsr	createRESNAME
+	sty	haBD03
+	stx	haBD03+2
+
+	jsr	createRESNAME
+	sty	haBD04
+	stx	haBD04+2
+
+	jsr	createRESNAME
+	sty	haBD05
+	stx	haBD05+2
+
+	jsr	createRESNAME
+	sty	haBD06
+	stx	haBD06+2
+
+	jsr	createRESNAME
+	sty	haBD07
+	stx	haBD07+2
+
+	jsr	createRESNAME
+	sty	haBD08
+	stx	haBD08+2
+	rts
+
+*---
+
+createRESNAME	pha		; create an empty handle
 	pha
 	PushLong	#sizeNRDATA	; length
 	PushWord	myID	; then ask for memory
-	PushWord	#%11000000_00001100	; blocked, fixed, no special memory, page aligned
+	PushWord	#%00000000_00001100	; not blocked, not fixed, no special memory, page aligned
 	PushLong	#0
 	_NewHandle
 	pla
@@ -558,7 +620,15 @@ createRESNAMES	pha		; create an empty handle
 	PushLong	#sizeNRDATA	; 12 bytes...
 	_PtrToHand
 
-	ldx	#rACHR	; ACHR
+	ldy	haRESNAME
+	ldx	haRESNAME+2
+	rts
+
+*-------------------------------
+* SAVE NAMED RESOURCES ON DISK
+*-------------------------------
+
+saveRESNAMES	ldx	#rACHR	; ACHR
 	jsr	addRESNAME
 	ldx	#rACOD	; ACOD
 	jsr	addRESNAME
@@ -575,8 +645,8 @@ createRESNAMES	pha		; create an empty handle
 	ldx	#rVERS	; VERS
 	jsr	addRESNAME
 	
-	PushLong	haRESNAME
-	_DisposeHandle
+*	PushLong	haRESNAME
+*	_DisposeHandle
 
 	PushWord	fileID	; force a refresh of the resource file
 	_UpdateResourceFile
@@ -584,7 +654,17 @@ createRESNAMES	pha		; create an empty handle
 
 *--- Create one rResName resource
 
-addRESNAME	PushLong	haRESNAME	; save the resource
+addRESNAME	txa		; BD01
+	and	#$ff	; 01
+	dec		; 00
+	asl
+	asl		; *4
+	tay
+*	PushLong	haRESNAME	; save the resource
+	lda	haBD01+2,y
+	pha
+	lda	haBD01,y
+	pha
 	PushWord	#$0000
 	PushWord	#rResName
 	PushWord	#1	; ID is $0001.type
@@ -618,21 +698,35 @@ saveRESNAME_1
 *	pei	dpRESOURCENAME+2
 *	pei	dpRESOURCENAME
 *	_RMSetResourceName
-
+*
 * 1. Load the resource into memory
-
-	pha		; get resource
-	pha
-	PushWord	#rResName
-	PushWord	#1
-	PushWord	resourceTYPE
-	_LoadResource
-	ply
-	sty	haNAME
-	plx
-	stx	haNAME+2
+*
+*	pha		; get resource
+*	pha
+*	PushWord	#rResName
+*	PushWord	#1
+*	PushWord	resourceTYPE
+*	_LoadResource
+*	ply
+*	sty	haNAME
+*	plx
+*	stx	haNAME+2
 *	bcc	saveRESNAME_2
 *	rts		; too bad!
+
+* 1. Set my memory handle
+
+	lda	resourceTYPE
+	and	#$ff
+	dec
+	asl
+	asl
+	tax
+	ldy	haBD01,x
+	sty	haNAME
+	lda	haBD01+2,x
+	sta	haNAME+2
+	tax
 	
 * 2. Get its size
 
@@ -751,17 +845,18 @@ saveRESNAME_2	pha
 	_HUnlock
 	
 * 15. Update the resource
-	
-	PushWord	#TRUE
-	PushWord	#rResName
-	PushWord	#1
-	PushWord	resourceTYPE
-	_MarkResourceChange
+*	
+*	PushWord	#TRUE
+*	PushWord	#rResName
+*	PushWord	#1
+*	PushWord	resourceTYPE
+*	_MarkResourceChange
+
 	rts
 
 *---
 
-ptrNAME	ds	4	; pointer to rResName
+*ptrNAME	ds	4	; pointer to rResName
 haNAME	ds	4	; handle to rResName
 sizeNAME	ds	4	; current size of handle
 newsizeNAME	ds	4	; new size of handle
@@ -1322,6 +1417,15 @@ resourceID	ds	4	; where we temporary store the resource ID
 resourceLENGTH	ds	4	; length of resource
 fileID	ds	2	; ID of open resource file
 
+haBD01	ds	4	; my handles of rResNames
+haBD02	ds	4
+haBD03	ds	4
+haBD04	ds	4
+haBD05	ds	4
+haBD06	ds	4
+haBD07	ds	4
+haBD08	ds	4
+
 *----------------------------------------
 * TEXT DATA
 *----------------------------------------
@@ -1349,7 +1453,6 @@ strRESNAME	asc	0d0d'Creating rResName resources'00
 strREFHEADER	asc	0d0d'List of resources of type '00
 strREFCOUNT	asc	0d'Number of resources: $'00
 strREFLIST	asc	0d'ID     RAM Ptr    Length    Name'00
-*	asc	'  0000 00000000  00000000 blah'
 	
 *----------------------------------------
 * ANALYZE FILE

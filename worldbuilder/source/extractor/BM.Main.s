@@ -83,7 +83,9 @@ dpREFERENCELIST	=	dpNAMELIST+4	; pointer to reference list for resource type
 dpRESOURCEENTRY	=	dpREFERENCELIST+4 ; pointer to a resource entry
 dpRESOURCE	=	dpRESOURCEENTRY+4 ; pointer to a resource
 dpRESOURCENAME	=	dpRESOURCE+4	; pointer to a resource name
-	=	
+dpBASIC	=	dpRESOURCENAME+4 ; pointer to a basic resource
+dpBASICEND	=	dpBASIC+4	; end address of a basic resource (dpBASIC + length)
+	
 * Figure 1.15
 
 iRT_NAME	=	0	; 4 RT = Resource Type
@@ -104,6 +106,10 @@ iRE_SIZE	=	12
 
 iRES_LENGTH	=	0	; 4 R = Resource
 iRES_DATA	=	iRES_LENGTH+4	; variable
+
+iRES_DATA_BASIC	=	12	; offset to BASIC code from start of resource data
+
+* Indexes
 
 I	=	$80
 J	=	I+2

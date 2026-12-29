@@ -853,7 +853,14 @@ prepareRESOURCE	lda	resourceTYPE	; check which handler to use
 	jsr	convertPATTERNS	; the specific rPatternList or...
 	rts
 
-pr_1	lda	dpRESOURCE	; push pointer to resource data
+pr_1	cmp	#rGCOD	; decode BASIC
+	beq	pr_2
+	cmp	#rACOD
+	bne	pr_3
+
+pr_2	jsr	decodeBASIC
+
+pr_3	lda	dpRESOURCE	; push pointer to resource data
 	clc
 	adc	#iRES_DATA
 	tay
@@ -861,7 +868,7 @@ pr_1	lda	dpRESOURCE	; push pointer to resource data
 	adc	#0
 	pha
 	phy
-	
+
 	ldx	resourceLENGTH+2
 	ldy	resourceLENGTH
 	jsr	resHANDLE	; create the handle
@@ -906,6 +913,262 @@ hexIT	pha
 *---
 
 strHEX	ds	5	; 4 + trailing 0
+
+*-------------------------------
+* DECODE A BASIC RESOURCE
+*-------------------------------
+
+decodeBASIC	lda	resourceLENGTH+2	; check length
+	bne	decodeBASIC_1	; 12 means no code
+	lda	resourceLENGTH
+	cmp	#12+1
+	bcs	decodeBASIC_1
+	rts
+
+decodeBASIC_1	lda	dpRESOURCE	; push pointer to resource data
+	clc
+	adc	#iRES_DATA
+	sta	dpBASIC
+	lda	dpRESOURCE+2
+	adc	#0
+	sta	dpBASIC+2
+
+	lda	dpBASIC	; adresse de fin de la ressource
+	clc
+	adc	resourceLENGTH
+	sta	dpBASICEND
+	lda	dpBASIC+2
+	adc	resourceLENGTH+2
+	sta	dpBASICEND+2
+	
+	lda	dpBASIC	; now points to the tokenized code
+	clc
+	adc	#iRES_DATA_BASIC
+	sta	dpBASIC
+	lda	dpBASIC+2
+	adc	#0
+	sta	dpBASIC+2
+
+	@LOG_P	#strRETURN
+	@LOG_P	#strRETURN
+
+*---------------
+
+db_LOOP	jsr	readTOKEN
+	php
+	jsr	decodeTOKEN	; decode token and output data
+	bcs	db_ERR	; error encountered, exit
+	plp		; did we reach the end?
+	bcc	db_LOOP	; no, loop
+	rts		; yes, exit
+db_ERR	plp		; exit with error
+	rts
+
+*---------------
+
+readTOKEN	lda	[dpBASIC]	; read one byte from the BASIC code
+	and	#$ff
+	sta	theTOKEN
+
+	inc	dpBASIC	; increment pointer
+	bne	readTOKEN_1
+	inc	dpBASIC+2
+
+readTOKEN_1	lda	dpBASIC+2	; check end of code
+	cmp	dpBASICEND+2
+	bne	readTOKEN_2
+	lda	dpBASIC
+	cmp	dpBASICEND
+	bne	readTOKEN_2
+	
+	lda	theTOKEN	; end of code reached
+	sec
+	rts
+readTOKEN_2	lda	theTOKEN	; end of code NOT reached
+	clc
+	rts
+
+*---------------
+* Decode a token
+* If the value is <128, it is a string, output until bit 7 is 1
+
+decodeTOKEN	lda	theTOKEN	; is it a code token?
+	cmp	#128
+	bcs	dt_CODE	; yes
+
+	jsr	outputSTRING	; output the string
+	bcc	decodeTOKEN	; loop or exit
+	rts
+
+dt_CODE	jsr	findTOKEN	; find the token
+	bcc	dt_CODE_1	; found it, continue
+	rts		; not found, exit
+
+dt_CODE_1	jsr	readTOKEN	; read next token
+	bcc	decodeTOKEN	; loop
+	jsr	findTOKEN	; decode the last token
+	sec
+	rts		; and exit
+
+*---------------
+* Output a string
+* If the value is <128, it is a string, loop until bit 7 is 1
+
+outputSTRING	@LOG_C	#theTOKEN	; output a char
+	jsr	readTOKEN	; read next token
+	cmp	#128	; is it still a character?
+	bcc	outputSTRING	; yes
+	clc		; and continue	
+	rts
+
+*---------------
+
+tokenEOI	=	$fd	; token - end of instruction
+tokenVAR	=	$ff	; token - variable A1..Z9
+
+*---
+
+findTOKEN	lda	theTOKEN	; is it the variable token?
+	cmp	#tokenVAR
+	bne	findTOKEN_1	; no
+
+	jsr	readTOKEN	; get the variable index
+	dec		; yes, take its string
+	asl
+	tax
+	lda	variableTABLE,x
+	sta	theVARIABLE
+	
+	ldx	#^theVARIABLE	; output it
+	ldy	#theVARIABLE
+	jsr	doLOG_C
+	clc		; continue
+	rts
+
+findTOKEN_1	ldy	#tokenTABLE	; loop through the token table
+]lp	lda	|$0000,y	; does it exist?
+	and	#$ff
+	bne	findTOKEN_2	; yes
+	sec		; end of table, exit
+	rts
+findTOKEN_2	cmp	theTOKEN	; is it our token?
+	beq	findTOKEN_3	; yes!
+
+	iny		; pointer++
+	phy		; save pointer
+	lda	|$0000,y	; get string length
+	and	#$ff
+	inc		; add one for the token
+	clc
+	adc	1,s	; add to pointer
+	sta	1,s
+	ply		; make it our new Y
+	bra	]lp	; loop
+
+findTOKEN_3	iny		; output the token string
+	ldx	#^tokenTABLE
+	jsr	doLOG_P
+
+	clc		; continue
+	rts
+
+*--- Data
+
+theTOKEN	ds	2
+
+*--- Token strings
+
+@token	mac
+	dfb	]1
+	str	]2
+	<<<
+
+tokenTABLE
+	@token	$80;'IF'
+	@token	$81;'='
+	@token	$82;'<'
+	@token	$83;'>'
+	@token	$84;'AND'
+	@token	$85;'OR'
+	@token	$87;'EXIT'0d
+	@token	$88;'END'0d
+	@token	$89;'MOVE'
+	@token	$8A;'TO'
+	@token	$8B;'PRINT'
+	@token	$8C;'SOUND'
+	@token	$8E;'LET'
+	@token	$8F;'+'
+	@token	$90;'-'
+	@token	$91;'*'
+	@token	$92;'/'
+	@token	$93;'=='	; (exactly matches)
+	@token	$94;'<<'	; (does not match exactly)
+	@token	$95;'MENU'
+	@token	$A0;'TEXT$'
+	@token	$A1;'CLICK$'
+	@token	$B0;'VISITS#'
+	@token	$B1;'RANDOM#'	; (1..100)
+	@token	$B2;'LOOP#'
+	@token	$B3;'VICTORY#'
+	@token	$B4;'BADCOPY#'	; (??)
+	@token	$C0;'STORAGE@'
+	@token	$C1;'SCENE@'
+	@token	$C2;'PLAYER@'
+	@token	$C3;'MONSTER@'
+	@token	$C4;'RANDOMSCN@'
+	@token	$C5;'RANDOMCHR@'
+	@token	$C6;'RANDOMOBJ@'
+	@token	$D0;'PHYS.STR.BAS'
+	@token	$D1;'PHYS.HIT.BAS'
+	@token	$D2;'PHYS.ARM.BAS'
+	@token	$D3;'PHYS.ACC.BAS'
+	@token	$D4;'SPIR.STR.BAS'
+	@token	$D5;'SPIR.HIT.BAS'
+	@token	$D6;'SPIR.ARM.BAS'
+	@token	$D7;'SPIR.ACC.BAS'
+	@token	$D8;'PHYS.SPE.BAS'
+	@token	$E0;'PHYS.STR.CUR'
+	@token	$E1;'PHYS.HIT.CUR'
+	@token	$E2;'PHYS.ARM.CUR'
+	@token	$E3;'PHYS.ACC.CUR'
+	@token	$E4;'SPIR.STR.CUR'
+	@token	$E5;'SPIR.HIT.CUR'
+	@token	$E6;'SPIR.ARM.CUR'
+	@token	$E7;'SPIR.ACC.CUR'
+	@token	$E8;'PHYS.SPE.CUR'
+	@token	$FD;''0d	; END OF INSTRUCTION
+	@token	$FE;'THEN'0d
+*	@token	$FF;'VAR'	; VAR A1 TO Z9: A1=01, B1=0A TO Z9=EA
+	dfb	0	; end of data
+
+variableTABLE	asc	'A1A2A3A4A5A6A7A8A9'
+	asc	'B1B2B3B4B5B6B7B8B9'
+	asc	'C1C2C3C4C5C6C7C8C9'
+	asc	'D1D2D3D4D5D6D7D8D9'
+	asc	'E1E2E3E4E5E6E7E8E9'
+	asc	'F1F2F3F4F5F6F7F8F9'
+	asc	'G1G2G3G4G5G6G7G8G9'
+	asc	'H1H2H3H4H5H6H7H8H9'
+	asc	'I1I2I3I4I5I6I7I8I9'
+	asc	'J1J2J3J4J5J6J7J8J9'
+	asc	'K1K2K3K4K5K6K7K8K9'
+	asc	'L1L2L3L4L5L6L7L8L9'
+	asc	'M1M2M3M4M5M6M7M8M9'
+	asc	'N1N2N3N4N5N6N7N8N9'
+	asc	'O1O2O3O4O5O6O7O8O9'
+	asc	'P1P2P3P4P5P6P7P8P9'
+	asc	'Q1Q2Q3Q4Q5Q6Q7Q8Q9'
+	asc	'R1R2R3R4R5R6R7R8R9'
+	asc	'S1S2S3S4S5S6S7S8S9'
+	asc	'T1T2T3T4T5T6T7T8T9'
+	asc	'U1U2U3U4U5U6U7U8U9'
+	asc	'V1V2V3V4V5V6V7V8V9'
+	asc	'W1W2W3W4W5W6W7W8W9'
+	asc	'X1X2X3X4X5X6X7X8X9'
+	asc	'Y1Y2Y3Y4Y5Y6Y7Y8Y9'
+	asc	'Z1Z2Z3Z4Z5Z6Z7Z8Z9'
+
+theVARIABLE	asc	'A1'00
 
 *-------------------------------
 * FIND RESOURCE TYPE

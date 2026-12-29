@@ -81,6 +81,10 @@ saveLOG	PushLong	wiLOG
 	
 *--- Move to end of file if log exists
 
+	jsl	GSOS	; ** new **
+	dw	$2002
+	adrl	logDELETE
+	
 	jsl	GSOS
 	dw	$2001
 	adrl	logCREATE
@@ -90,20 +94,20 @@ saveLOG	PushLong	wiLOG
 	adrl	logOPEN
 	
 	lda	logOPEN+2
-	sta	logSETMARK+2
+*	sta	logSETMARK+2
 	sta	logWRITE+2
 	sta	logCLOSE+2
 
 *--- Move to the end of file if necessary
-
-	lda	logOPENeof
-	sta	logSETMARK+6
-	lda	logOPENeof+2
-	sta	logSETMARK+8
-	
-	jsl	GSOS
-	dw	$2016
-	adrl	logSETMARK
+*
+*	lda	logOPENeof
+*	sta	logSETMARK+6
+*	lda	logOPENeof+2
+*	sta	logSETMARK+8
+*	
+*	jsl	GSOS
+*	dw	$2016
+*	adrl	logSETMARK
 	
 	jsl	GSOS
 	dw	$2013
@@ -123,6 +127,9 @@ logCREATE    dw        6                    ; 00
              ds        4                    ; 0A auxType
              dw        $01                  ; 0E storageType
              ds        4                    ; 10 eof
+
+logDELETE	dw	1	; 00 pcount
+	adrl	pathPTR1	; 02 pathname
 
 logOPEN      dw        12                   ; 00
              ds        2                    ; 02 refNum
@@ -258,6 +265,9 @@ strRETURN    str       0d
 strSPC       str       ' '
 strSPACE     str       ' '
 strCOMMA     str       ','
+strQUOTE	str	27
+strBRACKET1	str	7b
+strBRACKET2	str	7d
 
 strSPROCESS  str       'Process started on '
 strNBFILE    str       ' files copied - '

@@ -324,6 +324,17 @@ af_8	sta	fileID	; ID of open resource file
 	@LOG_C	#strRESNAME
 	jsr	createRESNAMES
 
+	PushWord	fileID
+	_CloseResourceFile
+
+	pha		; space
+	PushWord	#0	; openAccess (use value from above, ie. R/W)
+	PushLong	#0	; resourceMapPtr
+	PushLong	#pAPPLICATION	; path to application
+	_OpenResourceFile
+	pla
+	sta	fileID
+	
 *--- Ask information for each type of resources of the engine
 
 	lda	#rACHR
@@ -468,7 +479,9 @@ showINFO_4	inc	I	; next entry, please
 	cmp	J
 	bcc	]lp
 	beq	]lp
-	
+
+	PushWord	fileID	; force a refresh of the resource file
+	_UpdateResourceFile
 	rts		; we're done, return
 
 *----------------------------------------
@@ -515,7 +528,7 @@ createRESNAMES	pha		; create an empty handle
 	
 	PushLong	haRESNAME
 	_DisposeHandle
-	
+
 	PushWord	fileID	; force a refresh of the resource file
 	_UpdateResourceFile
 	rts
@@ -557,38 +570,152 @@ saveRESNAME_1
 *	pei	dpRESOURCENAME
 *	_RMSetResourceName
 
+* 1. Load the resource into memory
+
 	pha		; get resource
 	pha
 	PushWord	#rResName
 	PushWord	#1
-	PushWord	resourceID
+	PushWord	resourceTYPE
 	_LoadResource
-	phd
-	tsc
-	tcd
-	lda	[3]
-	sta	ptrRESNAME
-	ldy	#2
-	lda	[3],y
-	sta	ptrRESNAME+2
-	pld
 	ply
-	sty	haRESNAME
+	sty	haNAME
 	plx
-	stx	haRESNAME+2
+	stx	haNAME+2
+	bcc	saveRESNAME_2
+	rts		; too bad!
+	
+* 2. Get its size
 
-LockHandle
-ResizeHandle
+saveRESNAME_2	pha
+	pha
+	phx
+	phy
+	_GetHandleSize
+	pla
+	sta	sizeNAME
+	pla
+	sta	sizeNAME+2
 
-saveRESNAME_2	PushWord	fileID	; force a refresh of the resource file
-	_UpdateResourceFile
+* 3. Calculate its new size
+
+	lda	[dpRESOURCENAME]
+	and	#$ff	; newsize += string length + 5
+	clc
+	adc	#5	; string length byte (1) + resID (4)
+	sta	newsizeNAME
+	stz	newsizeNAME+2
+
+	lda	sizeNAME
+	clc
+	adc	newsizeNAME
+	sta	newsizeNAME
+	
+	lda	sizeNAME+2
+	adc	newsizeNAME+2
+	sta	newsizeNAME+2
+	
+* 4. Set the new size
+
+	PushLong	newsizeNAME
+	PushLong	haNAME
+	_SetHandleSize
+
+* 5. Lock it
+
+	PushLong	haNAME
+	_HLock
+	
+* 6. Get its pointer
+
+	lda	haNAME
+	sta	Arrivee
+	lda	haNAME+2
+	sta	Arrivee+2
+	
+	lda	[Arrivee]	; handle -> pointer
+	tax
+	ldy	#2
+	lda	[Arrivee],y
+	sta	Arrivee+2
+	stx	Arrivee
+
+* 9. Increase the number of entries
+
+	ldy	#2	; nameCount
+	lda	[Arrivee],y
+	clc
+	adc	#1
+	sta	[Arrivee],y
+	iny
+	iny
+	lda	[Arrivee],y
+	adc	#0
+	sta	[Arrivee],y
+
+* 10. Move the destination pointer to the end of the resource
+
+	lda	Arrivee
+	clc
+	adc	sizeNAME
+	sta	Arrivee
+	lda	Arrivee+2
+	adc	sizeNAME+2
+	sta	Arrivee+2
+
+* 11. Add the namedResID
+
+	lda	resourceID
+	sta	[Arrivee]
+	ldy	#2
+	lda	resourceID+2
+	sta	[Arrivee],y
+
+* 12. Move the pointer again to copy the string
+
+	lda	Arrivee
+	clc
+	adc	#4
+	sta	Arrivee
+	lda	Arrivee+2
+	adc	#0
+	sta	Arrivee+2
+
+* 13. Copy the string
+
+	sep	#$30
+	lda	[dpRESOURCENAME]
+	tax		; the length
+
+	ldy	#0
+]lp	lda	[dpRESOURCENAME],y
+	sta	[Arrivee],y
+	iny
+	dex
+	bpl	]lp
+	
+	rep	#$30
+
+* 14. Unlock it
+
+	PushLong	haNAME
+	_HUnlock
+	
+* 15. Update the resource
+	
+	PushWord	#TRUE
+	PushWord	#rResName
+	PushWord	#1
+	PushWord	resourceTYPE
+	_MarkResourceChange
 	rts
 
 *---
 
-ptrRESNAME	ds	4	; pointer to rResName
-haRESNAME	ds	4	; handle to rResName
-sizeRESNAME	ds	4	; 
+ptrNAME	ds	4	; pointer to rResName
+haNAME	ds	4	; handle to rResName
+sizeNAME	ds	4	; current size of handle
+newsizeNAME	ds	4	; new size of handle
 
 *-------------------------------
 * PREPARE IIGS RESOURCE

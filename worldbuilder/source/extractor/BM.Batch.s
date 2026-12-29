@@ -379,17 +379,6 @@ af_8	sta	fileID	; ID of open resource file
 	@LOG_C	#strRESNAME
 	jsr	createRESNAMES
 
-*	PushWord	fileID
-*	_CloseResourceFile
-*
-*	pha		; space
-*	PushWord	#0	; openAccess (use value from above, ie. R/W)
-*	PushLong	#0	; resourceMapPtr
-*	PushLong	#apppathPTR1	; path to application
-*	_OpenResourceFile
-*	pla
-*	sta	fileID
-	
 *--- Ask information for each type of resources of the engine
 
 	lda	#rACHR
@@ -445,7 +434,7 @@ af_8	sta	fileID	; ID of open resource file
 	PushWord	fileID	; close resource files
 	_CloseResourceFile
 
-	@LOG_C	#strDONE
+	@LOG_C	#strDONE	; we're done!
 	rts
 
 *----------------------------------------
@@ -544,8 +533,7 @@ showINFO_4	inc	I	; next entry, please
 * DISPOSE NAMED RESOURCES HANDLES
 *-------------------------------
 
-disposeRESNAMES
-	PushLong	haBD01
+disposeRESNAMES	PushLong	haBD01
 	_DisposeHandle
 	PushLong	haBD02
 	_DisposeHandle
@@ -567,8 +555,7 @@ disposeRESNAMES
 * CREATE ALL NAMED RESOURCES
 *-------------------------------
 
-createRESNAMES
-	jsr	createRESNAME
+createRESNAMES	jsr	createRESNAME
 	sty	haBD01
 	stx	haBD01+2
 
@@ -645,32 +632,43 @@ saveRESNAMES	ldx	#rACHR	; ACHR
 	ldx	#rVERS	; VERS
 	jsr	addRESNAME
 	
-*	PushLong	haRESNAME
-*	_DisposeHandle
-
 	PushWord	fileID	; force a refresh of the resource file
 	_UpdateResourceFile
 	rts
 
 *--- Create one rResName resource
 
-addRESNAME	txa		; BD01
+addRESNAME	stx	resourceTYPE	; save type
+
+	txa		; BD01
 	and	#$ff	; 01
 	dec		; 00
 	asl
 	asl		; *4
 	tay
-*	PushLong	haRESNAME	; save the resource
 	lda	haBD01+2,y
-	pha
+	sta	haRESNAME+2
 	lda	haBD01,y
+	sta	haRESNAME
+
+	pha		; check size
 	pha
+	PushLong	haRESNAME
+	_GetHandleSize
+	ply
+	plx
+	cpy	#sizeNRDATA	; if len = 6 then exit
+	bne	addRESNAME_1	; without saving the
+	cpx	#0	; rResName resource
+	beq	addRESNAME_2
+
+addRESNAME_1	PushLong	haRESNAME
 	PushWord	#$0000
 	PushWord	#rResName
 	PushWord	#1	; ID is $0001.type
-	phx
+	PushWord	resourceTYPE
 	_AddResource
-	rts
+addRESNAME_2	rts
 
 *---
 
@@ -690,8 +688,6 @@ saveRESNAME	lda	resourceID	; check ID = 0
 	
 	inc	resourceID+2	; now ID = +$10000
 
-saveRESNAME_1
-
 * As it does not work, I'll update the rResName myself...
 *	PushWord	resourceTYPE
 *	PushLong	resourceID
@@ -699,24 +695,16 @@ saveRESNAME_1
 *	pei	dpRESOURCENAME
 *	_RMSetResourceName
 *
-* 1. Load the resource into memory
-*
-*	pha		; get resource
-*	pha
-*	PushWord	#rResName
-*	PushWord	#1
-*	PushWord	resourceTYPE
-*	_LoadResource
-*	ply
-*	sty	haNAME
-*	plx
-*	stx	haNAME+2
-*	bcc	saveRESNAME_2
-*	rts		; too bad!
 
 * 1. Set my memory handle
 
-	lda	resourceTYPE
+saveRESNAME_1	lda	resourceTYPE	; for my types only...
+	and	#$ff00
+	cmp	#$bd00
+	beq	saveRESNAME_2
+	rts
+
+saveRESNAME_2	lda	resourceTYPE
 	and	#$ff
 	dec
 	asl
@@ -730,7 +718,7 @@ saveRESNAME_1
 	
 * 2. Get its size
 
-saveRESNAME_2	pha
+	pha
 	pha
 	phx
 	phy
@@ -844,19 +832,12 @@ saveRESNAME_2	pha
 	PushLong	haNAME
 	_HUnlock
 	
-* 15. Update the resource
-*	
-*	PushWord	#TRUE
-*	PushWord	#rResName
-*	PushWord	#1
-*	PushWord	resourceTYPE
-*	_MarkResourceChange
+* 15. Done
 
 	rts
 
 *---
 
-*ptrNAME	ds	4	; pointer to rResName
 haNAME	ds	4	; handle to rResName
 sizeNAME	ds	4	; current size of handle
 newsizeNAME	ds	4	; new size of handle
@@ -1094,7 +1075,6 @@ getRESOURCEPOINTER
 	ldy	#iRE_OFFDATA
 	lda	[dpRESOURCEENTRY],y
 	and	#$ff
-	xba
 	adc	ptrDATA+2
 	sta	dpRESOURCE+2
 

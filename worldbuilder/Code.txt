@@ -7171,83 +7171,90 @@ Anon47
 +0004  004F3E  MOVEM.L    D3-D5/A2-A4,-(A7)                        | 48E7 1C38
 +0008  004F42  MOVEA.L    $0008(A6),A0                             | 206E 0008
 +000C  004F46  _HLock                         ; A029               | A029
-+000E  004F48  MOVEA.L    (A0),A4                                  | 2850
-+0010  004F4A  MOVE.W     #$0002,D4                                | 383C 0002
++000E  004F48  MOVEA.L    (A0),A4                                  | 2850	A4 = drawing data
++0010  004F4A  MOVE.W     #$0002,D4                                | 383C 0002	D4 is the index and is set to 2 on entry
 +0014  004F4E  MOVEA.L    (A5),A0                                  | 2055
 +0016  004F50  MOVEA.L    (A0),A3                                  | 2650
-+0018  004F52  CMP.W      (A4),D4                                  | B854
-+001A  004F54  BPL        Anon47+$0312        ; 0000524C           | 6A00 02F6
++0018  004F52  CMP.W      (A4),D4                                  | B854	did we reach the end of the drawing structure?
++001A  004F54  BPL        Anon47+$0312        ; 0000524C           | 6A00 02F6	yes, go to draw
+
 +001E  004F58  CLR.W      D5                                       | 4245
-+0020  004F5A  MOVE.B     $03(A4,D4.W),D5                          | 1A34 4003
-+0024  004F5E  JMP        Anon47+$0024(D5.W)  ; 00004F5E           | 4EFB 50FE
-+0028  004F62  JMP        Anon47+$0040        ; 00004F7A           | 4EFA 0016
-+002C  004F66  JMP        Anon47+$00C2        ; 00004FFC           | 4EFA 0094
-+0030  004F6A  JMP        Anon47+$0150        ; 0000508A           | 4EFA 011E
-+0034  004F6E  JMP        Anon47+$01D2        ; 0000510C           | 4EFA 019C
-+0038  004F72  JMP        Anon47+$01D2        ; 0000510C           | 4EFA 0198
-+003C  004F76  JMP        Anon47+$0278        ; 000051B2           | 4EFA 023A
-+0040  004F7A  TST.W      -$0412(A5)                               | 4A6D FBEE
++0020  004F5A  MOVE.B     $03(A4,D4.W),D5                          | 1A34 4003	D5 = value at design+3+index
++0024  004F5E  JMP        Anon47+$0024(D5.W)  ; 00004F5E           | 4EFB 50FE	 0 no tool
++0028  004F62  JMP        Anon47+$0040        ; 00004F7A           | 4EFA 0016	 4 rectangle
++002C  004F66  JMP        Anon47+$00C2        ; 00004FFC           | 4EFA 0094	 8 round rectangle
++0030  004F6A  JMP        Anon47+$0150        ; 0000508A           | 4EFA 011E	 C oval
++0034  004F6E  JMP        Anon47+$01D2        ; 0000510C           | 4EFA 019C	10 polygon
++0038  004F72  JMP        Anon47+$01D2        ; 0000510C           | 4EFA 0198	14 freehand
++003C  004F76  JMP        Anon47+$0278        ; 000051B2           | 4EFA 023A	18 bitbox
+
+* Tool Rectangle
+
++0040  004F7A  TST.W      -$0412(A5)                               | 4A6D FBEE	Flag
 +0044  004F7E  BNE        Anon47+$0054        ; 00004F8E           | 6600 000E
-+0048  004F82  LEA        $04(A4,D4.W),A0                          | 41F4 4004
-+004C  004F86  JSR        Anon54              ; 0000560C           | 4EBA 0684
-+0050  004F8A  BEQ        Anon47+$00BA        ; 00004FF4           | 6700 0068
-+0054  004F8E  MOVE.B     $00(A4,D4.W),D5                          | 1A34 4000
-+0058  004F92  CMPI.W     #$001E,D5                                | 0C45 001E
-+005C  004F96  BEQ        Anon47+$0080        ; 00004FBA           | 6700 0022
-+0060  004F9A  SUBQ.W     #$1,D5                                   | 5345
-+0062  004F9C  LSL.W      #$3,D5                                   | E74D
-+0064  004F9E  MOVEA.L    -$0398(A5),A0                            | 206D FC68
-+0068  004FA2  MOVEA.L    (A0),A0                                  | 2050
-+006A  004FA4  MOVE.L     $02(A0,D5.W),$003A(A3)                   | 2770 5002 003A
-+0070  004FAA  MOVE.L     $06(A0,D5.W),$003E(A3)                   | 2770 5006 003E
-+0076  004FB0  MOVE.B     #$01,-(A7)                               | 1F3C 0001
-+007A  004FB4  PEA        $04(A4,D4.W)                             | 4874 4004
-+007E  004FB8  _StdRect                       ; A8A0               | A8A0
-+0080  004FBA  MOVE.B     $01(A4,D4.W),D5                          | 1A34 4001
-+0084  004FBE  BEQ        Anon47+$00BA        ; 00004FF4           | 6700 0034
++0048  004F82  LEA        $04(A4,D4.W),A0                          | 41F4 4004	set pointer to tool rectangle
++004C  004F86  JSR        Anon54              ; 0000560C           | 4EBA 0684	compare sizes
++0050  004F8A  BEQ        Anon47+$00BA        ; 00004FF4           | 6700 0068	skip if similar // TBV
++0054  004F8E  MOVE.B     $00(A4,D4.W),D5                          | 1A34 4000	1. fill rectangle, so get fill pattern
++0058  004F92  CMPI.W     #$001E,D5                                | 0C45 001E	is it clear pattern?
++005C  004F96  BEQ        Anon47+$0080        ; 00004FBA           | 6700 0022	yes
++0060  004F9A  SUBQ.W     #$1,D5                                   | 5345	pattern index--
++0062  004F9C  LSL.W      #$3,D5                                   | E74D	*8 b/c a QD pattern takes 8 bytes
++0064  004F9E  MOVEA.L    -$0398(A5),A0                            | 206D FC68	get pattern handle
++0068  004FA2  MOVEA.L    (A0),A0                                  | 2050	get pattern address
++006A  004FA4  MOVE.L     $02(A0,D5.W),$003A(A3)                   | 2770 5002 003A 
++0070  004FAA  MOVE.L     $06(A0,D5.W),$003E(A3)                   | 2770 5006 003E 
++0076  004FB0  MOVE.B     #$01,-(A7)                               | 1F3C 0001	target is interior 
++007A  004FB4  PEA        $04(A4,D4.W)                             | 4874 4004	points to rectangle
++007E  004FB8  _StdRect                       ; A8A0               | A8A0	draw interior
++0080  004FBA  MOVE.B     $01(A4,D4.W),D5                          | 1A34 4001	2. draw frame, so get pen size
++0084  004FBE  BEQ        Anon47+$00BA        ; 00004FF4           | 6700 0034	skip if size is 0
 +0088  004FC2  MOVE.W     D5,$0034(A3)                             | 3745 0034
 +008C  004FC6  MOVE.W     D5,$0036(A3)                             | 3745 0036
-+0090  004FCA  MOVE.B     $02(A4,D4.W),D5                          | 1A34 4002
-+0094  004FCE  CMPI.W     #$001E,D5                                | 0C45 001E
-+0098  004FD2  BEQ        Anon47+$00BA        ; 00004FF4           | 6700 0020
-+009C  004FD6  SUBQ.W     #$1,D5                                   | 5345
++0090  004FCA  MOVE.B     $02(A4,D4.W),D5                          | 1A34 4002	get pen pattern
++0094  004FCE  CMPI.W     #$001E,D5                                | 0C45 001E	is it clear pattern?
++0098  004FD2  BEQ        Anon47+$00BA        ; 00004FF4           | 6700 0020	yes, skip
++009C  004FD6  SUBQ.W     #$1,D5                                   | 5345	no, get its address
 +009E  004FD8  LSL.W      #$3,D5                                   | E74D
 +00A0  004FDA  MOVEA.L    -$0398(A5),A0                            | 206D FC68
 +00A4  004FDE  MOVEA.L    (A0),A0                                  | 2050
 +00A6  004FE0  MOVE.L     $02(A0,D5.W),$003A(A3)                   | 2770 5002 003A
 +00AC  004FE6  MOVE.L     $06(A0,D5.W),$003E(A3)                   | 2770 5006 003E
-+00B2  004FEC  CLR.B      -(A7)                                    | 4227
++00B2  004FEC  CLR.B      -(A7)                                    | 4227	
 +00B4  004FEE  PEA        $04(A4,D4.W)                             | 4874 4004
 +00B8  004FF2  _StdRect                       ; A8A0               | A8A0
-+00BA  004FF4  ADDI.W     #$000C,D4                                | 0644 000C
++00BA  004FF4  ADDI.W     #$000C,D4                                | 0644 000C	pointer += 12
 +00BE  004FF8  JMP        Anon47+$0018        ; 00004F52           | 4EFA FF58
-+00C2  004FFC  TST.W      -$0412(A5)                               | 4A6D FBEE
+
+* Tool Round Rect
+
++00C2  004FFC  TST.W      -$0412(A5)                               | 4A6D FBEE	Flag
 +00C6  005000  BNE        Anon47+$00D6        ; 00005010           | 6600 000E
-+00CA  005004  LEA        $04(A4,D4.W),A0                          | 41F4 4004
-+00CE  005008  JSR        Anon54              ; 0000560C           | 4EBA 0602
-+00D2  00500C  BEQ        Anon47+$0148        ; 00005082           | 6700 0074
-+00D6  005010  MOVE.B     $00(A4,D4.W),D5                          | 1A34 4000
-+00DA  005014  CMPI.W     #$001E,D5                                | 0C45 001E
-+00DE  005018  BEQ        Anon47+$0108        ; 00005042           | 6700 0028
-+00E2  00501C  SUBQ.W     #$1,D5                                   | 5345
-+00E4  00501E  LSL.W      #$3,D5                                   | E74D
-+00E6  005020  MOVEA.L    -$0398(A5),A0                            | 206D FC68
-+00EA  005024  MOVEA.L    (A0),A0                                  | 2050
++00CA  005004  LEA        $04(A4,D4.W),A0                          | 41F4 4004	set pointer to tool round rect
++00CE  005008  JSR        Anon54              ; 0000560C           | 4EBA 0602	compare sizes
++00D2  00500C  BEQ        Anon47+$0148        ; 00005082           | 6700 0074	skip if similar // TBV
++00D6  005010  MOVE.B     $00(A4,D4.W),D5                          | 1A34 4000	1. fill round rectangle, so get fill pattern
++00DA  005014  CMPI.W     #$001E,D5                                | 0C45 001E	is it clear pattern?
++00DE  005018  BEQ        Anon47+$0108        ; 00005042           | 6700 0028	yes
++00E2  00501C  SUBQ.W     #$1,D5                                   | 5345	pattern index--
++00E4  00501E  LSL.W      #$3,D5                                   | E74D	* 8 b/c QD pattern takes 8 bytes
++00E6  005020  MOVEA.L    -$0398(A5),A0                            | 206D FC68	get pattern handle
++00EA  005024  MOVEA.L    (A0),A0                                  | 2050	get pattern address
 +00EC  005026  MOVE.L     $02(A0,D5.W),$003A(A3)                   | 2770 5002 003A
 +00F2  00502C  MOVE.L     $06(A0,D5.W),$003E(A3)                   | 2770 5006 003E
-+00F8  005032  MOVE.B     #$01,-(A7)                               | 1F3C 0001
-+00FC  005036  PEA        $04(A4,D4.W)                             | 4874 4004
-+0100  00503A  MOVE.W     $0C(A4,D4.W),-(A7)                       | 3F34 400C
-+0104  00503E  MOVE.W     (A7),-(A7)                               | 3F17
++00F8  005032  MOVE.B     #$01,-(A7)                               | 1F3C 0001	target is interior
++00FC  005036  PEA        $04(A4,D4.W)                             | 4874 4004	points to rectangle
++0100  00503A  MOVE.W     $0C(A4,D4.W),-(A7)                       | 3F34 400C	oval width
++0104  00503E  MOVE.W     (A7),-(A7)                               | 3F17	oval height (being similar)
 +0106  005040  _StdRRect                      ; A8AF               | A8AF
-+0108  005042  MOVE.B     $01(A4,D4.W),D5                          | 1A34 4001
-+010C  005046  BEQ        Anon47+$0148        ; 00005082           | 6700 003A
++0108  005042  MOVE.B     $01(A4,D4.W),D5                          | 1A34 4001	2. draw frame, so get pen size
++010C  005046  BEQ        Anon47+$0148        ; 00005082           | 6700 003A	skip if size is 0
 +0110  00504A  MOVE.W     D5,$0034(A3)                             | 3745 0034
 +0114  00504E  MOVE.W     D5,$0036(A3)                             | 3745 0036
-+0118  005052  MOVE.B     $02(A4,D4.W),D5                          | 1A34 4002
-+011C  005056  CMPI.W     #$001E,D5                                | 0C45 001E
-+0120  00505A  BEQ        Anon47+$0148        ; 00005082           | 6700 0026
-+0124  00505E  SUBQ.W     #$1,D5                                   | 5345
++0118  005052  MOVE.B     $02(A4,D4.W),D5                          | 1A34 4002	get pen pattern
++011C  005056  CMPI.W     #$001E,D5                                | 0C45 001E	is it clear pattern?
++0120  00505A  BEQ        Anon47+$0148        ; 00005082           | 6700 0026	yes, skip
++0124  00505E  SUBQ.W     #$1,D5                                   | 5345	calculate address of pattern
 +0126  005060  LSL.W      #$3,D5                                   | E74D
 +0128  005062  MOVEA.L    -$0398(A5),A0                            | 206D FC68
 +012C  005066  MOVEA.L    (A0),A0                                  | 2050
@@ -7257,11 +7264,14 @@ Anon47
 +013C  005076  PEA        $04(A4,D4.W)                             | 4874 4004
 +0140  00507A  MOVE.W     $0C(A4,D4.W),-(A7)                       | 3F34 400C
 +0144  00507E  MOVE.W     (A7),-(A7)                               | 3F17
-+0146  005080  _StdRRect                      ; A8AF               | A8AF
-+0148  005082  ADDI.W     #$000E,D4                                | 0644 000E
++0146  005080  _StdRRect                      ; A8AF               | A8AF	draw frame
++0148  005082  ADDI.W     #$000E,D4                                | 0644 000E	pointer += 14
 +014C  005086  JMP        Anon47+$0018        ; 00004F52           | 4EFA FECA
-+0150  00508A  TST.W      -$0412(A5)                               | 4A6D FBEE
-+0154  00508E  BNE        Anon47+$0164        ; 0000509E           | 6600 000E
+
+* Oval
+
++0150  00508A  TST.W      -$0412(A5)                               | 4A6D FBEE	an oval is like a rectangle
++0154  00508E  BNE        Anon47+$0164        ; 0000509E           | 6600 000E	see above for code...
 +0158  005092  LEA        $04(A4,D4.W),A0                          | 41F4 4004
 +015C  005096  JSR        Anon54              ; 0000560C           | 4EBA 0574
 +0160  00509A  BEQ        Anon47+$01CA        ; 00005104           | 6700 0068
@@ -7293,15 +7303,18 @@ Anon47
 +01C2  0050FC  CLR.B      -(A7)                                    | 4227
 +01C4  0050FE  PEA        $04(A4,D4.W)                             | 4874 4004
 +01C8  005102  _StdOval                       ; A8B6               | A8B6
-+01CA  005104  ADDI.W     #$000C,D4                                | 0644 000C
++01CA  005104  ADDI.W     #$000C,D4                                | 0644 000C	pointer += 12
 +01CE  005108  JMP        Anon47+$0018        ; 00004F52           | 4EFA FE48
-+01D2  00510C  TST.W      -$0412(A5)                               | 4A6D FBEE
+
+* Polygon and Freehand
+
++01D2  00510C  TST.W      -$0412(A5)                               | 4A6D FBEE	Flag
 +01D6  005110  BNE        Anon47+$01E6        ; 00005120           | 6600 000E
-+01DA  005114  LEA        $08(A4,D4.W),A0                          | 41F4 4008
-+01DE  005118  JSR        Anon54              ; 0000560C           | 4EBA 04F2
-+01E2  00511C  BEQ        Anon47+$026E        ; 000051A8           | 6700 008A
++01DA  005114  LEA        $08(A4,D4.W),A0                          | 41F4 4008	set pointer to polygon rectangle
++01DE  005118  JSR        Anon54              ; 0000560C           | 4EBA 04F2	compare sizes
++01E2  00511C  BEQ        Anon47+$026E        ; 000051A8           | 6700 008A	exit if similar
 +01E6  005120  CLR.L      -(A7)                                    | 42A7
-+01E8  005122  PEA        $06(A4,D4.W)                             | 4874 4006
++01E8  005122  PEA        $06(A4,D4.W)                             | 4874 4006	get size?
 +01EC  005126  JSR        Anon49              ; 00005330           | 4EBA 0208
 +01F0  00512A  MOVEA.L    (A7)+,A2                                 | 245F
 +01F2  00512C  MOVE.W     $04(A4,D4.W),D3                          | 3634 4004
@@ -7311,10 +7324,10 @@ Anon47
 +01FE  005138  JSR        Anon48              ; 0000525E           | 4EBA 0124
 +0202  00513C  MOVEA.L    (A7)+,A2                                 | 245F
 +0204  00513E  DBF        D3,Anon47+$01FA     ; 00005134           | 51CB FFF4
-+0208  005142  MOVE.B     $00(A4,D4.W),D5                          | 1A34 4000
-+020C  005146  CMPI.W     #$001E,D5                                | 0C45 001E
-+0210  00514A  BEQ        Anon47+$0232        ; 0000516C           | 6700 0020
-+0214  00514E  SUBQ.W     #$1,D5                                   | 5345
++0208  005142  MOVE.B     $00(A4,D4.W),D5                          | 1A34 4000	get fill pattern
++020C  005146  CMPI.W     #$001E,D5                                | 0C45 001E	is it clear pattern?
++0210  00514A  BEQ        Anon47+$0232        ; 0000516C           | 6700 0020	yes, skip drawing
++0214  00514E  SUBQ.W     #$1,D5                                   | 5345	get pattern address
 +0216  005150  LSL.W      #$3,D5                                   | E74D
 +0218  005152  MOVEA.L    -$0398(A5),A0                            | 206D FC68
 +021C  005156  MOVEA.L    (A0),A0                                  | 2050
@@ -7322,15 +7335,15 @@ Anon47
 +0224  00515E  MOVE.L     $06(A0,D5.W),$003E(A3)                   | 2770 5006 003E
 +022A  005164  MOVE.B     #$01,-(A7)                               | 1F3C 0001
 +022E  005168  MOVE.L     A2,-(A7)                                 | 2F0A
-+0230  00516A  _StdPoly                       ; A8C5               | A8C5
-+0232  00516C  MOVE.B     $01(A4,D4.W),D5                          | 1A34 4001
-+0236  005170  BEQ        Anon47+$026A        ; 000051A4           | 6700 0032
++0230  00516A  _StdPoly                       ; A8C5               | A8C5	fill polygon
++0232  00516C  MOVE.B     $01(A4,D4.W),D5                          | 1A34 4001	get pen size
++0236  005170  BEQ        Anon47+$026A        ; 000051A4           | 6700 0032	skip if zero
 +023A  005174  MOVE.W     D5,$0034(A3)                             | 3745 0034
 +023E  005178  MOVE.W     D5,$0036(A3)                             | 3745 0036
-+0242  00517C  MOVE.B     $02(A4,D4.W),D5                          | 1A34 4002
-+0246  005180  CMPI.W     #$001E,D5                                | 0C45 001E
-+024A  005184  BEQ        Anon47+$026A        ; 000051A4           | 6700 001E
-+024E  005188  SUBQ.W     #$1,D5                                   | 5345
++0242  00517C  MOVE.B     $02(A4,D4.W),D5                          | 1A34 4002	get pen pattern
++0246  005180  CMPI.W     #$001E,D5                                | 0C45 001E	is it clear pattern?
++024A  005184  BEQ        Anon47+$026A        ; 000051A4           | 6700 001E	yes, skip drawing
++024E  005188  SUBQ.W     #$1,D5                                   | 5345	get pattern address
 +0250  00518A  LSL.W      #$3,D5                                   | E74D
 +0252  00518C  MOVEA.L    -$0398(A5),A0                            | 206D FC68
 +0256  005190  MOVEA.L    (A0),A0                                  | 2050
@@ -7338,12 +7351,15 @@ Anon47
 +025E  005198  MOVE.L     $06(A0,D5.W),$003E(A3)                   | 2770 5006 003E
 +0264  00519E  CLR.B      -(A7)                                    | 4227
 +0266  0051A0  MOVE.L     A2,-(A7)                                 | 2F0A
-+0268  0051A2  _StdPoly                       ; A8C5               | A8C5
-+026A  0051A4  MOVEA.L    A2,A0                                    | 204A
++0268  0051A2  _StdPoly                       ; A8C5               | A8C5	draw polygon frame
++026A  0051A4  MOVEA.L    A2,A0                                    | 204A	
 +026C  0051A6  _DisposeHandle                 ; A023               | A023
-+026E  0051A8  ADD.W      $06(A4,D4.W),D4                          | D874 4006
-+0272  0051AC  ADDQ.W     #$6,D4                                   | 5C44
++026E  0051A8  ADD.W      $06(A4,D4.W),D4                          | D874 4006	pointer += (size of structure?)
++0272  0051AC  ADDQ.W     #$6,D4                                   | 5C44	pointer += 6
 +0274  0051AE  JMP        Anon47+$0018        ; 00004F52           | 4EFA FDA2
+
+* Bitbox
+
 +0278  0051B2  TST.W      -$0412(A5)                               | 4A6D FBEE
 +027C  0051B6  BNE        Anon47+$028C        ; 000051C6           | 6600 000E
 +0280  0051BA  LEA        $06(A4,D4.W),A0                          | 41F4 4006
@@ -7389,9 +7405,10 @@ Anon47
 +0302  00523C  _DisposeHandle                 ; A023               | A023
 +0304  00523E  MOVEA.L    A2,A0                                    | 204A
 +0306  005240  _DisposeHandle                 ; A023               | A023
-+0308  005242  ADD.W      $04(A4,D4.W),D4                          | D874 4004
-+030C  005246  ADDQ.W     #$4,D4                                   | 5844
++0308  005242  ADD.W      $04(A4,D4.W),D4                          | D874 4004	pointer += structure size?
++030C  005246  ADDQ.W     #$4,D4                                   | 5844	pointer += 4
 +030E  005248  JMP        Anon47+$0018        ; 00004F52           | 4EFA FD08
+
 +0312  00524C  MOVEA.L    $0008(A6),A0                             | 206E 0008
 +0316  005250  _HUnlock                       ; A02A               | A02A
 +0318  005252  MOVEM.L    (A7)+,D3-D5/A2-A4                        | 4CDF 1C38
@@ -7471,6 +7488,7 @@ Anon48
 +00CC  00532A  MOVEA.L    (A7)+,A0                                 | 205F
 +00CE  00532C  ADDQ.L     #$4,A7                                   | 588F
 +00D0  00532E  JMP        (A0)                                     | 4ED0
+
 Anon49
 +0000  005330  LINK       A6,#$0000                                | 4E56 0000
 +0004  005334  MOVEM.L    D4/D5/A3/A4,-(A7)                        | 48E7 0C18
@@ -7713,19 +7731,24 @@ Anon53
 +0038  005602  BLE        Anon53+$0040        ; 0000560A           | 6F00 0006
 +003C  005606  MOVE.W     D0,-$03E2(A5)                            | 3B40 FC1E
 +0040  00560A  RTS                                                 | 4E75
+
+-------------------------------------------------------------------
+COMPARE RECTANGLES AND RETURN 0/1 IN D0
+-------------------------------------------------------------------
+
 Anon54
 +0000  00560C  MOVE.W     -$03E6(A5),D0                            | 302D FC1A
 +0004  005610  CMP.W      $0006(A0),D0                             | B068 0006
-+0008  005614  BPL        Anon55              ; 00005642           | 6A00 002C
++0008  005614  BPL        Anon55              ; 00005642           | 6A00 002C branch positive or equal
 +000C  005618  MOVE.W     -$03E2(A5),D0                            | 302D FC1E
 +0010  00561C  CMP.W      $0002(A0),D0                             | B068 0002
-+0014  005620  BLE        Anon55              ; 00005642           | 6F00 0020
++0014  005620  BLE        Anon55              ; 00005642           | 6F00 0020 branch les or equal
 +0018  005624  MOVE.W     -$03E8(A5),D0                            | 302D FC18
 +001C  005628  CMP.W      $0004(A0),D0                             | B068 0004
-+0020  00562C  BPL        Anon55              ; 00005642           | 6A00 0014
++0020  00562C  BPL        Anon55              ; 00005642           | 6A00 0014 branch positive or equal
 +0024  005630  MOVE.W     -$03E4(A5),D0                            | 302D FC1C
 +0028  005634  CMP.W      $0000(A0),D0                             | B068 0000
-+002C  005638  BLE        Anon55              ; 00005642           | 6F00 0008
++002C  005638  BLE        Anon55              ; 00005642           | 6F00 0008 branch les or equal
 +0030  00563C  MOVE.W     #$0001,D0                                | 303C 0001
 +0034  005640  RTS                                                 | 4E75
 Anon55

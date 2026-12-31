@@ -6966,7 +6966,7 @@ Anon37
 +0226  004CF4  BEQ        Anon37+$0292        ; 00004D60           | 6700 006A
 +022A  004CF8  CLR.L      -(A7)                                    | 42A7
 +022C  004CFA  PEA        $04(A4,D4.W)                             | 4874 4004
-+0230  004CFE  JSR        Anon50              ; 000053A4           | 4EBA 06A4
++0230  004CFE  JSR        Anon50              ; 000053A4           | 4EBA 06A4	create handle
 +0234  004D02  MOVEA.L    (A7)+,A2                                 | 245F
 +0236  004D04  MOVEA.L    A2,A0                                    | 204A
 +0238  004D06  _HandToHand                    ; A9E1               | A9E1
@@ -7098,7 +7098,9 @@ Anon44
 +0012  004E68  PEA        $0002(A0)                                | 4868 0002
 +0016  004E6C  PEA        $0008(A0)                                | 4868 0008
 +001A  004E70  MOVE.L     (A7),-(A7)                               | 2F17
-+001C  004E72  CLR.W      -(A7)                                    | 4267
++001C  004E72  CLR.W      -(A7)                                    | 4267	mode = 0, srcCopy
+					if source pixel is black -> force destination pixel to black
+					if source pixel is white -> leave destination pixel to white
 +001E  004E74  CLR.L      -(A7)                                    | 42A7
 +0020  004E76  _StdBits                       ; A8EB               | A8EB
 +0022  004E78  RTS                                                 | 4E75
@@ -7261,9 +7263,9 @@ Anon47
 +012E  005068  MOVE.L     $02(A0,D5.W),$003A(A3)                   | 2770 5002 003A
 +0134  00506E  MOVE.L     $06(A0,D5.W),$003E(A3)                   | 2770 5006 003E
 +013A  005074  CLR.B      -(A7)                                    | 4227
-+013C  005076  PEA        $04(A4,D4.W)                             | 4874 4004
-+0140  00507A  MOVE.W     $0C(A4,D4.W),-(A7)                       | 3F34 400C
-+0144  00507E  MOVE.W     (A7),-(A7)                               | 3F17
++013C  005076  PEA        $04(A4,D4.W)                             | 4874 4004	rect
++0140  00507A  MOVE.W     $0C(A4,D4.W),-(A7)                       | 3F34 400C	oval width
++0144  00507E  MOVE.W     (A7),-(A7)                               | 3F17	oval height
 +0146  005080  _StdRRect                      ; A8AF               | A8AF	draw frame
 +0148  005082  ADDI.W     #$000E,D4                                | 0644 000E	pointer += 14
 +014C  005086  JMP        Anon47+$0018        ; 00004F52           | 4EFA FECA
@@ -7314,15 +7316,17 @@ Anon47
 +01DE  005118  JSR        Anon54              ; 0000560C           | 4EBA 04F2	compare sizes
 +01E2  00511C  BEQ        Anon47+$026E        ; 000051A8           | 6700 008A	exit if similar
 +01E6  005120  CLR.L      -(A7)                                    | 42A7
-+01E8  005122  PEA        $06(A4,D4.W)                             | 4874 4006	get size?
-+01EC  005126  JSR        Anon49              ; 00005330           | 4EBA 0208
++01E8  005122  PEA        $06(A4,D4.W)                             | 4874 4006	push address of polygon
++01EC  005126  JSR        Anon49              ; 00005330           | 4EBA 0208	create poly
 +01F0  00512A  MOVEA.L    (A7)+,A2                                 | 245F
 +01F2  00512C  MOVE.W     $04(A4,D4.W),D3                          | 3634 4004
 +01F6  005130  JMP        Anon47+$0204        ; 0000513E           | 4EFA 000C
+
 +01FA  005134  CLR.L      -(A7)                                    | 42A7
 +01FC  005136  MOVE.L     A2,-(A7)                                 | 2F0A
 +01FE  005138  JSR        Anon48              ; 0000525E           | 4EBA 0124
 +0202  00513C  MOVEA.L    (A7)+,A2                                 | 245F
+
 +0204  00513E  DBF        D3,Anon47+$01FA     ; 00005134           | 51CB FFF4
 +0208  005142  MOVE.B     $00(A4,D4.W),D5                          | 1A34 4000	get fill pattern
 +020C  005146  CMPI.W     #$001E,D5                                | 0C45 001E	is it clear pattern?
@@ -7354,7 +7358,7 @@ Anon47
 +0268  0051A2  _StdPoly                       ; A8C5               | A8C5	draw polygon frame
 +026A  0051A4  MOVEA.L    A2,A0                                    | 204A	
 +026C  0051A6  _DisposeHandle                 ; A023               | A023
-+026E  0051A8  ADD.W      $06(A4,D4.W),D4                          | D874 4006	pointer += (size of structure?)
++026E  0051A8  ADD.W      $06(A4,D4.W),D4                          | D874 4006	pointer += (size of structure)
 +0272  0051AC  ADDQ.W     #$6,D4                                   | 5C44	pointer += 6
 +0274  0051AE  JMP        Anon47+$0018        ; 00004F52           | 4EFA FDA2
 
@@ -7362,22 +7366,22 @@ Anon47
 
 +0278  0051B2  TST.W      -$0412(A5)                               | 4A6D FBEE
 +027C  0051B6  BNE        Anon47+$028C        ; 000051C6           | 6600 000E
-+0280  0051BA  LEA        $06(A4,D4.W),A0                          | 41F4 4006
++0280  0051BA  LEA        $06(A4,D4.W),A0                          | 41F4 4006	point to re
 +0284  0051BE  JSR        Anon54              ; 0000560C           | 4EBA 044C
 +0288  0051C2  BEQ        Anon47+$0308        ; 00005242           | 6700 007E
 +028C  0051C6  CLR.L      -(A7)                                    | 42A7
-+028E  0051C8  PEA        $04(A4,D4.W)                             | 4874 4004
-+0292  0051CC  JSR        Anon50              ; 000053A4           | 4EBA 01D6
-+0296  0051D0  MOVEA.L    (A7)+,A2                                 | 245F
-+0298  0051D2  MOVE.L     $06(A4,D4.W),-$034E(A5)                  | 2B74 4006 FCB2
-+029E  0051D8  MOVE.L     $0A(A4,D4.W),-$034A(A5)                  | 2B74 400A FCB6
++028E  0051C8  PEA        $04(A4,D4.W)                             | 4874 4004	get size of array
++0292  0051CC  JSR        Anon50              ; 000053A4           | 4EBA 01D6	reserve memory
++0296  0051D0  MOVEA.L    (A7)+,A2                                 | 245F	get handle
++0298  0051D2  MOVE.L     $06(A4,D4.W),-$034E(A5)                  | 2B74 4006 FCB2 y1,x1
++029E  0051D8  MOVE.L     $0A(A4,D4.W),-$034A(A5)                  | 2B74 400A FCB6 y2,x2
 +02A4  0051DE  MOVE.W     -$0348(A5),D0                            | 302D FCB8
 +02A8  0051E2  SUB.W      -$034C(A5),D0                            | 906D FCB4
 +02AC  0051E6  LSR.W      #$3,D0                                   | E648
 +02AE  0051E8  MOVE.W     D0,-$0350(A5)                            | 3B40 FCB0
-+02B2  0051EC  MOVEA.L    A2,A0                                    | 204A
++02B2  0051EC  MOVEA.L    A2,A0                                    | 204A	handle to pointer
 +02B4  0051EE  _HandToHand                    ; A9E1               | A9E1
-+02B6  0051F0  BNE        Anon36              ; 00004A1C           | 6600 F82A
++02B6  0051F0  BNE        Anon36              ; 00004A1C           | 6600 F82A	memory error, exit to shell
 +02BA  0051F4  MOVE.L     A0,D5                                    | 2A08
 +02BC  0051F6  MOVE.L     (A2),-(A7)                               | 2F12
 +02BE  0051F8  MOVE.L     (A0),-(A7)                               | 2F10
@@ -7387,18 +7391,22 @@ Anon47
 +02CC  005206  MOVE.W     D1,-(A7)                                 | 3F01
 +02CE  005208  JSR        Anon51              ; 00005402           | 4EBA 01F8
 +02D2  00520C  MOVEA.L    D5,A0                                    | 2045
-+02D4  00520E  MOVE.L     (A0),-$0354(A5)                          | 2B50 FCAC
-+02D8  005212  PEA        -$0354(A5)                               | 486D FCAC
++02D4  00520E  MOVE.L     (A0),-$0354(A5)                          | 2B50 FCAC	srcBits
++02D8  005212  PEA        -$0354(A5)                               | 486D FCAC	srcRect
 +02DC  005216  PEA        -$034E(A5)                               | 486D FCB2
-+02E0  00521A  MOVE.L     (A7),-(A7)                               | 2F17
-+02E2  00521C  MOVE.W     #$0003,-(A7)                             | 3F3C 0003
-+02E6  005220  CLR.L      -(A7)                                    | 42A7
++02E0  00521A  MOVE.L     (A7),-(A7)                               | 2F17	destRect
++02E2  00521C  MOVE.W     #$0003,-(A7)                             | 3F3C 0003	mode = 3 srcBic (Source Bit Clear)
+					if source pixel is black -> force destination pixel to white
+					if source pixel is white -> leave destination pixel alone
++02E6  005220  CLR.L      -(A7)                                    | 42A7	maskRgn = 0
 +02E8  005222  _StdBits                       ; A8EB               | A8EB
 +02EA  005224  MOVE.L     (A2),-$0354(A5)                          | 2B52 FCAC
 +02EE  005228  PEA        -$0354(A5)                               | 486D FCAC
 +02F2  00522C  PEA        -$034E(A5)                               | 486D FCB2
 +02F6  005230  MOVE.L     (A7),-(A7)                               | 2F17
-+02F8  005232  MOVE.W     #$0001,-(A7)                             | 3F3C 0001
++02F8  005232  MOVE.W     #$0001,-(A7)                             | 3F3C 0001	mode = 1 srcOr (Source OR)
+					if source pixel is black -> force destination pixel to black
+					if source pixel is white -> leave destination pixel alone
 +02FC  005236  CLR.L      -(A7)                                    | 42A7
 +02FE  005238  _StdBits                       ; A8EB               | A8EB
 +0300  00523A  MOVEA.L    D5,A0                                    | 2045
@@ -7666,37 +7674,42 @@ Anon52
 +0026  00551A  BPL        Anon52+$00A6        ; 0000559A           | 6A00 007E
 +002A  00551E  CLR.W      D0                                       | 4240
 +002C  005520  MOVE.B     $03(A4,D4.W),D0                          | 1034 4003
-+0030  005524  JMP        Anon52+$0030(D0.W)  ; 00005524           | 4EFB 00FE
-+0034  005528  JMP        Anon52+$004C        ; 00005540           | 4EFA 0016
-+0038  00552C  JMP        Anon52+$005C        ; 00005550           | 4EFA 0022
-+003C  005530  JMP        Anon52+$004C        ; 00005540           | 4EFA 000E
-+0040  005534  JMP        Anon52+$006C        ; 00005560           | 4EFA 002A
-+0044  005538  JMP        Anon52+$006C        ; 00005560           | 4EFA 0026
-+0048  00553C  JMP        Anon52+$0094        ; 00005588           | 4EFA 004A
-+004C  005540  LEA        $04(A4,D4.W),A0                          | 41F4 4004
++0030  005524  JMP        Anon52+$0030(D0.W)  ; 00005524           | 4EFB 00FE	00
++0034  005528  JMP        Anon52+$004C        ; 00005540           | 4EFA 0016	04
++0038  00552C  JMP        Anon52+$005C        ; 00005550           | 4EFA 0022	08
++003C  005530  JMP        Anon52+$004C        ; 00005540           | 4EFA 000E	0C
++0040  005534  JMP        Anon52+$006C        ; 00005560           | 4EFA 002A	10
++0044  005538  JMP        Anon52+$006C        ; 00005560           | 4EFA 0026	14
++0048  00553C  JMP        Anon52+$0094        ; 00005588           | 4EFA 004A	18
+
++004C  005540  LEA        $04(A4,D4.W),A0                          | 41F4 4004	04 - rectangle / 0C - oval
 +0050  005544  JSR        Anon53              ; 000055CA           | 4EBA 0084
 +0054  005548  ADDI.W     #$000C,D4                                | 0644 000C
 +0058  00554C  JMP        Anon52+$0024        ; 00005518           | 4EFA FFCA
-+005C  005550  LEA        $04(A4,D4.W),A0                          | 41F4 4004
+
++005C  005550  LEA        $04(A4,D4.W),A0                          | 41F4 4004	08 - round rect
 +0060  005554  JSR        Anon53              ; 000055CA           | 4EBA 0074
 +0064  005558  ADDI.W     #$000E,D4                                | 0644 000E
 +0068  00555C  JMP        Anon52+$0024        ; 00005518           | 4EFA FFBA
-+006C  005560  LEA        $08(A4,D4.W),A0                          | 41F4 4008
+
++006C  005560  LEA        $08(A4,D4.W),A0                          | 41F4 4008	10 - polygon / 14 - freehand
 +0070  005564  JSR        Anon53              ; 000055CA           | 4EBA 0064
-+0074  005568  CMPI.B     #$1E,$02(A4,D4.W)                        | 0C34 001E 4002
++0074  005568  CMPI.B     #$1E,$02(A4,D4.W)                        | 0C34 001E 4002 if pen pattern = clear, skip
 +007A  00556E  BEQ        Anon52+$008A        ; 0000557E           | 6700 000E
-+007E  005572  MOVE.B     $01(A4,D4.W),D0                          | 1034 4001
-+0082  005576  CMP.B      D0,D5                                    | BA00
-+0084  005578  BPL        Anon52+$008A        ; 0000557E           | 6A00 0004
-+0088  00557C  MOVE.B     D0,D5                                    | 1A00
-+008A  00557E  ADD.W      $06(A4,D4.W),D4                          | D874 4006
-+008E  005582  ADDQ.W     #$6,D4                                   | 5C44
-+0090  005584  JMP        Anon52+$0024        ; 00005518           | 4EFA FF92
-+0094  005588  LEA        $06(A4,D4.W),A0                          | 41F4 4006
-+0098  00558C  JSR        Anon53              ; 000055CA           | 4EBA 003C
-+009C  005590  ADD.W      $04(A4,D4.W),D4                          | D874 4004
-+00A0  005594  ADDQ.W     #$4,D4                                   | 5844
-+00A2  005596  JMP        Anon52+$0024        ; 00005518           | 4EFA FF80
++007E  005572  MOVE.B     $01(A4,D4.W),D0                          | 1034 4001	get pen size
++0082  005576  CMP.B      D0,D5                                    | BA00	compare pen size (init'ed at 0)
++0084  005578  BPL        Anon52+$008A        ; 0000557E           | 6A00 0004	if read < set, skip
++0088  00557C  MOVE.B     D0,D5                                    | 1A00	save
++008A  00557E  ADD.W      $06(A4,D4.W),D4                          | D874 4006	add size of array
++008E  005582  ADDQ.W     #$6,D4                                   | 5C44	add 6
++0090  005584  JMP        Anon52+$0024        ; 00005518           | 4EFA FF92	next
+
++0094  005588  LEA        $06(A4,D4.W),A0                          | 41F4 4006	18 - bitbox
++0098  00558C  JSR        Anon53              ; 000055CA           | 4EBA 003C	check rectangle
++009C  005590  ADD.W      $04(A4,D4.W),D4                          | D874 4004	add size of array
++00A0  005594  ADDQ.W     #$4,D4                                   | 5844	add 4
++00A2  005596  JMP        Anon52+$0024        ; 00005518           | 4EFA FF80	next
+
 +00A6  00559A  ADD.W      D5,-$03E4(A5)                            | DB6D FC1C
 +00AA  00559E  ADD.W      D5,-$03E2(A5)                            | DB6D FC1E
 +00AE  0055A2  CLR.W      -(A7)                                    | 4267
@@ -7734,6 +7747,7 @@ Anon53
 
 -------------------------------------------------------------------
 COMPARE RECTANGLES AND RETURN 0/1 IN D0
+IS MY DRAWING CONTAINED IN THE WINDOW RECTANGLE?
 -------------------------------------------------------------------
 
 Anon54

@@ -266,21 +266,31 @@ Design structure
 	10: Polygon
 	14: Freehand
 	18: Bitbox
-+4 rect	form rectangle
-+xx others follow
 
-04 03 08 08	round rect
-002B 0081 00B0 00CA
-0029	roundness
+Rectangle 04 (size = $C)
++4 rect
 
-04 04 08 0C	oval
-0057 0093 007E 00BA
+Round Rect 08 (size = $E)
++4 rect
++6 word	oval roundness
 
-05 04 08 04	rectangle
-0068 0095 006D 00BA
+Oval 0C (size = $C)
++4 rect
 
-05 04 08 04	rectangle
-0058 00A4 007C 00A9
+Polygon 10 (size = variable)
+ +6 word	size of array
+ +8 rect
++10 array
+
+Freehand 14 (size = variable)
+ +6 word	size of array
+ +8 rect
++10 array
+
+Bitbox 18 (size = variable)
++4 word	size of array
++6 rect
++E array
 
 Data structure
 +0 rect	object rectangle
